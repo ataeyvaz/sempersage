@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Semper Sage · Video Studio</title>
+<style>
+@font-face {
+  font-family: 'Cormorant Garamond';
+  src: url('fonts/CormorantGaramond-Light.ttf') format('truetype');
+  font-weight: 300; font-style: normal;
+}
+@font-face {
+  font-family: 'Cormorant Garamond';
+  src: url('fonts/CormorantGaramond-Regular.ttf') format('truetype');
+  font-weight: 400; font-style: normal;
+}
+@font-face {
+  font-family: 'Cormorant Garamond';
+  src: url('fonts/CormorantGaramond-Italic.ttf') format('truetype');
+  font-weight: 300; font-style: italic;
+}
+@font-face {
+  font-family: 'Cormorant SC';
+  src: url('fonts/CormorantSC-Light.ttf') format('truetype');
+  font-weight: 300; font-style: normal;
+}
+@font-face {
+  font-family: 'Cormorant SC';
+  src: url('fonts/CormorantSC-Regular.ttf') format('truetype');
+  font-weight: 400; font-style: normal;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: #F5F2ED;
+  color: #2C2422;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  text-align: center;
+  padding: 10px 20px;
+  background: #2C2422;
+  flex-shrink: 0;
+}
+header h1 {
+  font-family: 'Cormorant SC', Georgia, serif;
+  font-size: 19px;
+  font-weight: 300;
+  letter-spacing: 3px;
+  color: #D4AF37;
+}
+header p {
+  font-size: 10px;
+  color: rgba(212,175,55,0.55);
+  letter-spacing: 2px;
+  margin-top: 3px;
+}
+
+.main {
+  display: flex;
+  gap: 18px;
+  padding: 12px 20px;
+  height: calc(100vh - 68px);
+  overflow: hidden;
+  max-width: 1100px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* PREVIEW */
+.preview-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+#vizCanvas {
+  max-height: calc(100vh - 110px);
+  max-width: 340px;
+  width: auto;
+  height: auto;
+  display: block;
+  border: 1px solid #E8E2D9;
+  box-shadow: 0 2px 10px rgba(44,36,34,0.10);
+}
+.canvas-label {
+  font-size: 10px;
+  color: #9A928C;
+  letter-spacing: 2px;
+}
+
+/* SEKME PANELİ */
+.controls-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* SEKME BUTONLARI */
+.tab-bar {
+  display: flex;
+  flex-shrink: 0;
+}
+.tab-btn {
+  flex: 1;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid #D9D3CC;
+  color: #7A6E68;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.5px;
+  padding: 9px 4px;
+  cursor: pointer;
+  transition: all .18s;
+  border-radius: 0;
+  text-align: center;
+}
+.tab-btn:hover:not(.tab-active) {
+  color: #2C2422;
+  background: rgba(44,36,34,0.04);
+}
+.tab-btn.tab-active {
+  background: #D4AF37;
+  border-bottom-color: #D4AF37;
+  color: #2C2422;
+  font-weight: 700;
+}
+
+/* SEKME İÇERİĞİ */
+.tab-content {
+  flex: 1;
+  border: 1px solid #E8E2D9;
+  border-top: none;
+  border-radius: 0 0 3px 3px;
+  background: #FFFFFF;
+  padding: 18px 16px;
+  display: none;
+  flex-direction: column;
+  gap: 0;
+  overflow: hidden;
+}
+.tab-content.tab-visible {
+  display: flex;
+}
+
+/* ORTAK FORM ELEMENTLERİ */
+label.field-label {
+  display: block;
+  font-size: 11px;
+  color: #7A6E68;
+  letter-spacing: 0.5px;
+  margin-bottom: 5px;
+  margin-top: 14px;
+}
+label.field-label:first-of-type { margin-top: 0; }
+
+input[type=text] {
+  width: 100%;
+  background: #FFFFFF;
+  border: 1px solid #D9D3CC;
+  color: #2C2422;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 16px;
+  padding: 6px 10px;
+  outline: none;
+  transition: border-color .2s;
+  border-radius: 2px;
+}
+input[type=text]:focus { border-color: #D4AF37; }
+input[type=text]::placeholder { color: #C4BCB4; }
+
+/* VİZÜALİZER MOD BUTONLARI */
+button {
+  background: transparent;
+  border: 1px solid #2C2422;
+  color: #2C2422;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: all .18s;
+  border-radius: 2px;
+}
+button:hover:not(:disabled) {
+  background: rgba(44,36,34,0.06);
+}
+button:disabled { opacity: .3; cursor: default; }
+button.active {
+  background: #D4AF37;
+  border-color: #D4AF37;
+  color: #2C2422;
+}
+
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* UPLOAD ALANI */
+.upload-area {
+  border: 1.5px dashed #D9D3CC;
+  border-radius: 3px;
+  padding: 22px 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .2s, background .2s;
+}
+.upload-area:hover {
+  border-color: #D4AF37;
+  background: rgba(212,175,55,0.03);
+}
+.upload-area h3 {
+  font-size: 14px;
+  letter-spacing: 2px;
+  font-weight: 500;
+  color: #2C2422;
+}
+.upload-area p {
+  font-size: 11px;
+  color: #7A6E68;
+  margin-top: 6px;
+  letter-spacing: 0.5px;
+}
+input[type=file] { display: none; }
+
+.file-name {
+  font-size: 11px;
+  color: #7A6E68;
+  margin-top: 10px;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+
+/* KAYIT BUTONU */
+.rec-btn {
+  width: 100%;
+  padding: 11px;
+  font-size: 12px;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+.rec-btn.recording {
+  background: transparent;
+  border-color: #cc3322;
+  color: #cc3322;
+  animation: blink 1s infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.45} }
+
+/* DURUM */
+.status {
+  font-size: 11px;
+  color: #7A6E68;
+  letter-spacing: 0.5px;
+  text-align: center;
+  min-height: 16px;
+  padding: 3px 0;
+}
+.status.ok  { color: #4E7E44; }
+.status.err { color: #bb3333; }
+
+/* İNDİR */
+.dl-btn {
+  display: block;
+  width: 100%;
+  padding: 9px;
+  text-align: center;
+  text-decoration: none;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  border: 1px solid #D4AF37;
+  color: #2C2422;
+  border-radius: 2px;
+  margin-top: 6px;
+  transition: background .2s;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: rgba(212,175,55,0.06);
+}
+.dl-btn:hover { background: rgba(212,175,55,0.16); }
+
+/* RENK PALETİ */
+.color-row { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
+.swatch {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: border-color .15s;
+  flex-shrink: 0;
+}
+.swatch.selected { border-color: #2C2422; }
+.swatch-label { font-size: 10px; color: #7A6E68; letter-spacing: 0.5px; }
+
+/* TIMELINE — DRAG HANDLE */
+#timelineWrapper {
+  position: relative;
+  height: 48px;
+  background: #D9D3CC;
+  border-radius: 4px;
+  cursor: pointer;
+  user-select: none;
+  overflow: visible;
+  margin: 10px 0 6px;
+}
+#timelineBg {
+  position: absolute;
+  inset: 0;
+  border-radius: 4px;
+  pointer-events: none;
+}
+#trimRegion {
+  position: absolute;
+  top: 0; height: 100%;
+  background: #D4AF37;
+  opacity: 0.5;
+  pointer-events: none;
+}
+.trim-handle {
+  position: absolute;
+  top: -6px;
+  width: 18px;
+  height: 60px;
+  cursor: ew-resize;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  transform: translateX(-50%);
+}
+.handle-bar {
+  width: 4px;
+  height: 100%;
+  background: #D4AF37;
+  border-radius: 2px;
+  border: 1px solid rgba(44,36,34,0.5);
+  box-shadow: 0 0 4px rgba(0,0,0,0.3);
+}
+#playhead {
+  position: absolute;
+  top: -4px;
+  width: 2px;
+  height: calc(100% + 8px);
+  background: #fff;
+  border-radius: 1px;
+  pointer-events: none;
+  box-shadow: 0 0 4px rgba(0,0,0,0.5);
+  z-index: 20;
+  transform: translateX(-50%);
+}
+#timeLabel {
+  font-size: 11px;
+  color: #7A6E68;
+  text-align: center;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+#trimInfo {
+  font-size: 11px;
+  color: #7A6E68;
+  text-align: center;
+  margin-top: 4px;
+  letter-spacing: 0.3px;
+}
+
+/* TOGGLE SWITCH */
+.toggle-switch { position:relative; display:inline-block; width:40px; height:22px; flex-shrink:0; }
+.toggle-switch input { opacity:0; width:0; height:0; }
+.toggle-slider {
+  position:absolute; cursor:pointer; inset:0;
+  background:#D9D3CC; border-radius:22px; transition:.3s;
+}
+.toggle-slider:before {
+  content:""; position:absolute;
+  width:16px; height:16px; left:3px; bottom:3px;
+  background:white; border-radius:50%; transition:.3s;
+}
+input:checked + .toggle-slider { background:#D4AF37; }
+input:checked + .toggle-slider:before { transform:translateX(18px); }
+
+/* SLIDER */
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+input[type=range] {
+  flex: 1;
+  accent-color: #D4AF37;
+  height: 4px;
+  cursor: pointer;
+}
+.slider-val {
+  font-size: 12px;
+  color: #2C2422;
+  min-width: 32px;
+  text-align: right;
+}
+
+/* BG IMAGE INFO */
+.bg-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 6px 10px;
+  background: #F5F2ED;
+  border-radius: 2px;
+  border: 1px solid #E8E2D9;
+}
+.bg-info-name {
+  flex: 1;
+  font-size: 11px;
+  color: #2C2422;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bg-remove-btn {
+  background: transparent;
+  border: none;
+  color: #7A6E68;
+  font-size: 13px;
+  padding: 0 4px;
+  cursor: pointer;
+  letter-spacing: 0;
+  line-height: 1;
+}
+.bg-remove-btn:hover { color: #cc3322; }
+
+/* SEKMELERİN ALT NOTU */
+.tab-hint {
+  font-size: 10px;
+  color: #9A928C;
+  letter-spacing: 0.4px;
+  line-height: 1.6;
+  margin-top: auto;
+  padding-top: 12px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>&#10022;&nbsp; SEMPER SAGE &middot; VIDEO STUDIO &nbsp;&#10022;</h1>
+  <p>MP3 &rarr; WEBM &nbsp;&middot;&nbsp; AUDIO VISUALIZER &nbsp;&middot;&nbsp; 9:16 FORMAT</p>
+</header>
+
+<div class="main">
+
+  <!-- SOL: CANVAS ÖN İZLEME -->
+  <div class="preview-col">
+    <canvas id="vizCanvas" width="540" height="960"></canvas>
+    <div class="canvas-label">&#214;N &#304;ZLEME &nbsp;&middot;&nbsp; 9:16</div>
+  </div>
+
+  <!-- SAĞ: SEKME PANELİ -->
+  <div class="controls-col">
+
+    <!-- SEKME BUTONLARI -->
+    <div class="tab-bar">
+      <button class="tab-btn tab-active" onclick="switchTab('ses',this)">&#127925; SES</button>
+      <button class="tab-btn"            onclick="switchTab('metin',this)">&#9999;&#65039; MET&#304;N</button>
+      <button class="tab-btn"            onclick="switchTab('stil',this)">&#127912; ST&#304;L</button>
+      <button class="tab-btn"            onclick="switchTab('kayit',this)">&#9210; KAYIT</button>
+    </div>
+
+    <!-- SEKME 1: SES -->
+    <div id="tab-ses" class="tab-content tab-visible">
+      <label for="fileInput">
+        <div class="upload-area">
+          <h3>MP3 / WAV Y&#220;KLE</h3>
+          <p>t&#305;kla veya s&#252;r&#252;kle b&#305;rak</p>
+        </div>
+      </label>
+      <input type="file" id="fileInput" accept="audio/*">
+      <div class="file-name" id="fileName">&#8212; hen&#252;z dosya se&#231;ilmedi &#8212;</div>
+
+      <!-- TRIM PANELİ — dosya yüklenince görünür -->
+      <div id="trimPanel" style="display:none;">
+        <div id="timelineWrapper">
+          <div id="timelineBg"></div>
+          <div id="trimRegion"></div>
+          <div id="handleLeft"  class="trim-handle"><div class="handle-bar"></div></div>
+          <div id="handleRight" class="trim-handle"><div class="handle-bar"></div></div>
+          <div id="playhead"></div>
+        </div>
+        <div id="timeLabel">0:00 / 0:00</div>
+        <div id="trimInfo">T&#252;m &#351;ark&#305; se&#231;ili</div>
+        <div class="btn-row" style="margin-top:8px;">
+          <button id="previewPlayBtn" onclick="toggleTrimPreview()" style="flex:1;font-size:11px;letter-spacing:0.5px;">&#9654; Dinle</button>
+          <button onclick="stopTrimPreview()" style="font-size:11px;letter-spacing:0.5px;">&#9632; Dur</button>
+          <button onclick="resetTrim()" style="font-size:11px;letter-spacing:0.5px;">&#8634; T&#252;m&#252;n&#252; Se&#231;</button>
+        </div>
+      </div>
+
+      <div class="tab-hint" style="margin-top:8px;">
+        Desteklenen format: MP3, WAV, OGG<br>
+        Trim ayarla, ard&#305;ndan KAYIT sekme&#287;ine ge&#231;
+      </div>
+    </div>
+
+    <!-- SEKME 2: METİN -->
+    <div id="tab-metin" class="tab-content">
+      <label class="field-label">Medeniyet</label>
+      <input type="text" id="civInput" placeholder="SUMER" value="SUMER">
+      <label class="field-label">D&#246;nem</label>
+      <input type="text" id="eraInput" placeholder="2000 BC" value="2000 BC">
+      <label class="field-label">Alt Ba&#351;l&#305;k &nbsp;<span style="opacity:.5;font-size:10px">(opsiyonel)</span></label>
+      <input type="text" id="subInput" placeholder="Ancient Sounds &middot; Vol. I">
+      <div class="tab-hint">
+        &#220;st banner&#39;da: Medeniyet &middot; D&#246;nem<br>
+        Alt banner&#39;da: &#10022; SEMPER SAGE &#10022; (sabit)
+      </div>
+    </div>
+
+    <!-- SEKME 3: STİL -->
+    <div id="tab-stil" class="tab-content">
+
+      <!-- ARKA PLAN GÖRSELİ -->
+      <label class="field-label" style="margin-top:0;">Arka Plan G&#246;rseli</label>
+      <div class="btn-row">
+        <button onclick="$('bgImgInput').click()">&#128444; G&#214;RSEL Y&#220;KLE</button>
+      </div>
+      <input type="file" id="bgImgInput" accept="image/jpeg,image/png,image/webp">
+      <div id="bgInfo" style="display:none;">
+        <div class="bg-info">
+          <span class="bg-info-name" id="bgFileName"></span>
+          <button class="bg-remove-btn" onclick="removeBgImage()" title="Kald&#305;r">&#10005; Kald&#305;r</button>
+        </div>
+        <div class="slider-row">
+          <label style="font-size:11px;color:#7A6E68;white-space:nowrap;">Karartma</label>
+          <input type="range" id="darkSlider" min="0" max="90" value="50"
+                 oninput="$('darkVal').textContent=this.value+'%'; if(!isPlaying&&!isRecording)drawIdle();">
+          <span class="slider-val" id="darkVal">50%</span>
+        </div>
+      </div>
+
+      <label class="field-label" style="margin-top:14px;">Video Format</label>
+      <div class="btn-row">
+        <button class="active" data-format="9:16"  onclick="setFormat('9:16',this)">9:16 Dikey</button>
+        <button data-format="16:9" onclick="setFormat('16:9',this)">16:9 Yatay</button>
+        <button data-format="1:1"  onclick="setFormat('1:1',this)">1:1 Kare</button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;margin-bottom:8px;">
+        <span style="font-size:11px;color:#7A6E68;letter-spacing:0.5px;">Visualizer Modu</span>
+        <label class="toggle-switch">
+          <input type="checkbox" id="vizToggle" onchange="toggleViz(this.checked)">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="btn-row">
+        <button class="active" data-mode="circular" onclick="setMode(this)" style="opacity:0.4;">DA&#304;RESEL</button>
+        <button data-mode="bar"  onclick="setMode(this)" style="opacity:0.4;">BAR</button>
+        <button data-mode="wave" onclick="setMode(this)" style="opacity:0.4;">DALGA</button>
+      </div>
+      <label class="field-label" style="margin-top:18px;">Renk Paleti</label>
+      <div class="color-row">
+        <div class="swatch selected" data-color="gold"  style="background:#D4AF37;" onclick="setColor(this,'#D4AF37',0.85)" title="Alt&#305;n"></div>
+        <div class="swatch"          data-color="white" style="background:#e0e0e0;" onclick="setColor(this,'#e0e0e0',0.75)" title="G&#252;m&#252;&#351;"></div>
+        <div class="swatch"          data-color="blue"  style="background:#7EB8D4;" onclick="setColor(this,'#7EB8D4',0.80)" title="Mavi"></div>
+        <div class="swatch"          data-color="green" style="background:#7EC4A0;" onclick="setColor(this,'#7EC4A0',0.80)" title="Ye&#351;il"></div>
+        <div class="swatch"          data-color="red"   style="background:#D47E7E;" onclick="setColor(this,'#D47E7E',0.80)" title="K&#305;rm&#305;z&#305;"></div>
+        <span class="swatch-label">&middot; dalga rengi</span>
+      </div>
+    </div>
+
+    <!-- SEKME 4: KAYIT -->
+    <div id="tab-kayit" class="tab-content">
+      <div class="btn-row" style="margin-bottom:12px;">
+        <button id="playBtn" onclick="togglePlay()" disabled>&#9654;&nbsp; &#214;N &#304;ZLE</button>
+        <button id="stopBtn" onclick="stopAll()"    disabled>&#9632;&nbsp; DURDUR</button>
+      </div>
+      <button class="rec-btn" id="recBtn" onclick="startRecording()" disabled>
+        &#9210;&nbsp; KAYIT BA&#350;LAT &rarr; V&#304;DEO OLU&#350;TUR
+      </button>
+      <div class="status" id="status">&#214;nce SES sekmesinden dosya y&#252;kleyin</div>
+      <div id="dlWrap" style="display:none;">
+        <a class="dl-btn" id="dlLink" href="#">&#11015;&nbsp; V&#304;DEOYU &#304;ND&#304;R (.webm)</a>
+      </div>
+      <div class="tab-hint" style="margin-top:auto;">
+        &#199;&#305;kt&#305;: WebM &nbsp;&middot;&nbsp; YouTube &amp; CapCut uyumlu<br>
+        Kay&#305;t s&#252;resi m&#252;zik uzunlu&#287;u kadard&#305;r &#8212; otomatik durur<br>
+        &#199;&#246;z&#252;n&#252;rl&#252;k: 540 &times; 960 &nbsp;(9:16)
+      </div>
+    </div>
+
+  </div><!-- /controls-col -->
+</div><!-- /main -->
+
+<script>
+/* ── STATE ── */
+let mode          = 'circular';
+let vizActive     = false;
+let vizColor      = '#D4AF37';
+let vizAlpha      = 0.85;
+let audioFileName = 'semper-sage';
+let bgImage       = null;
+let audioCtx, analyser, source, audioBuffer;
+let isPlaying   = false;
+let isRecording = false;
+let animId      = null;
+let recorder    = null;
+let chunks      = [];
+
+/* trim state */
+let trimStart       = 0;
+let trimEnd         = 0;
+let currentPlayTime = 0;
+let playStartedAt   = 0;
+let playOffset      = 0;
+
+/* preview state (ana kayıt sisteminden bağımsız) */
+let previewSource  = null;
+let previewPlaying = false;
+
+/* drag state */
+let isDraggingLeft     = false;
+let isDraggingRight    = false;
+let isDraggingPlayhead = false;
+
+const canvas = document.getElementById('vizCanvas');
+const ctx    = canvas.getContext('2d');
+
+/* W/H her zaman canvas'ın gerçek boyutundan okunur */
+let STARS = [], GOLD_STARS = [];
+function buildStars() {
+  const cw = canvas.width, ch = canvas.height;
+  STARS = Array.from({length:220}, (_,i) => ({
+    x: (Math.sin(i * 127.3 + 7) * .5 + .5) * cw,
+    y: (Math.sin(i * 311.7 + 3) * .5 + .5) * ch,
+    r: (Math.sin(i *  73.1)     * .5 + .5) * 1.5 + .15,
+    a: (Math.sin(i *  51.9)     * .5 + .5) * .28 + .04,
+  }));
+  GOLD_STARS = Array.from({length:8}, (_,i) => ({
+    x: (Math.sin(i * 83.7 + 2) * .5 + .5) * cw,
+    y: (Math.sin(i * 173.1+ 5) * .5 + .5) * ch,
+    r: .9, a: .35,
+  }));
+}
+buildStars();
+
+/* ── UI YARDIMCILARI ── */
+const $ = id => document.getElementById(id);
+const setStatus = (msg, cls='') => {
+  $('status').textContent = msg;
+  $('status').className   = 'status ' + cls;
+};
+
+/* ── FORMAT DEĞİŞTİRME ── */
+function setFormat(fmt, btn) {
+  document.querySelectorAll('[data-format]').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if      (fmt === '9:16')  { canvas.width = 540; canvas.height = 960; }
+  else if (fmt === '16:9')  { canvas.width = 960; canvas.height = 540; }
+  else                      { canvas.width = 540; canvas.height = 540; }
+  buildStars();
+  if (!isPlaying && !isRecording) drawIdle();
+}
+
+/* ── SEKME DEĞİŞTİRME ── */
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('tab-visible'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('tab-active'));
+  document.getElementById('tab-' + name).classList.add('tab-visible');
+  btn.classList.add('tab-active');
+}
+
+function toggleViz(checked) {
+  vizActive = checked;
+  document.querySelectorAll('[data-mode]').forEach(b => {
+    b.style.opacity = checked ? '1' : '0.4';
+  });
+  if (!isPlaying && !isRecording) drawIdle();
+}
+
+function setMode(btn) {
+  mode = btn.dataset.mode;
+  document.querySelectorAll('[data-mode]').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (!isPlaying && !isRecording) drawIdle();
+}
+
+function setColor(el, hex, alpha) {
+  vizColor = hex; vizAlpha = alpha;
+  document.querySelectorAll('.swatch').forEach(s => s.classList.remove('selected'));
+  el.classList.add('selected');
+  if (!isPlaying && !isRecording) drawIdle();
+}
+
+/* ── DOSYA YÜKLEME ── */
+$('fileInput').onchange = async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  $('fileName').textContent = file.name;
+  audioFileName = file.name.replace(/\.[^/.]+$/, '');
+  setStatus('Yükleniyor...', 'ok');
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    audioBuffer = await audioCtx.decodeAudioData(await file.arrayBuffer());
+    const m = Math.floor(audioBuffer.duration / 60);
+    const s = String(Math.floor(audioBuffer.duration % 60)).padStart(2, '0');
+    setStatus('Hazır · ' + m + ':' + s + ' süre');
+    trimStart = 0;
+    trimEnd   = audioBuffer.duration;
+    currentPlayTime = 0;
+    playOffset = 0;
+    $('trimPanel').style.display = 'block';
+    updateTrimUI();
+    $('playBtn').disabled = false;
+    $('recBtn').disabled  = false;
+    drawIdle();
+  } catch(err) {
+    setStatus('Yükleme hatası: ' + err.message, 'err');
+  }
+};
+
+/* ── TRIM FONKSİYONLARI ── */
+function fmtTime(s) {
+  const m   = Math.floor(s / 60);
+  const sec = String(Math.floor(s % 60)).padStart(2, '0');
+  return m + ':' + sec;
+}
+
+function updateTimeline() {
+  if (!audioBuffer) return;
+  const pct = (currentPlayTime / audioBuffer.duration) * 100;
+  $('playhead').style.left = pct + '%';
+  $('timeLabel').textContent = fmtTime(currentPlayTime) + ' / ' + fmtTime(audioBuffer.duration);
+}
+
+function updateTrimUI() {
+  if (!audioBuffer) return;
+  const dur      = audioBuffer.duration;
+  const leftPct  = (trimStart / dur) * 100;
+  const rightPct = (trimEnd   / dur) * 100;
+
+  $('handleLeft').style.left  = leftPct  + '%';
+  $('handleRight').style.left = rightPct + '%';
+  $('trimRegion').style.left  = leftPct  + '%';
+  $('trimRegion').style.width = (rightPct - leftPct) + '%';
+
+  $('timelineBg').style.background =
+    'linear-gradient(to right,' +
+    'rgba(80,74,68,0.55) '  + leftPct  + '%,' +
+    'transparent '          + leftPct  + '%,' +
+    'transparent '          + rightPct + '%,' +
+    'rgba(80,74,68,0.55) '  + rightPct + '%)';
+
+  if (trimStart === 0 && trimEnd === dur) {
+    $('trimInfo').textContent = 'Tüm şarkı seçili';
+  } else {
+    const sel = trimEnd - trimStart;
+    $('trimInfo').textContent =
+      fmtTime(trimStart) + ' → ' + fmtTime(trimEnd) + '  (' + fmtTime(sel) + ' süre)';
+  }
+  updateTimeline();
+}
+
+function resetTrim() {
+  if (!audioBuffer) return;
+  stopTrimPreview();
+  trimStart = 0; trimEnd = audioBuffer.duration;
+  playOffset = 0; currentPlayTime = 0;
+  updateTrimUI();
+}
+
+function seekTo(e) {
+  if (!audioBuffer) return;
+  const rect  = $('timelineWrapper').getBoundingClientRect();
+  const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+  currentPlayTime = ratio * audioBuffer.duration;
+  playOffset = currentPlayTime;
+  if (previewPlaying) { stopTrimPreview(); playTrimPreviewFrom(currentPlayTime); }
+  else if (isPlaying && !isRecording) {
+    try { source.stop(); } catch(ex) {}
+    cancelAnimationFrame(animId); animId = null;
+    isPlaying = false;
+    buildSource();
+    analyser.connect(audioCtx.destination);
+    playOffset = currentPlayTime; playStartedAt = audioCtx.currentTime;
+    source.start(0, currentPlayTime, trimEnd - currentPlayTime);
+    source.onended = () => { if (isPlaying) stopAll(); };
+    isPlaying = true;
+    animate();
+  }
+  updateTimeline();
+}
+
+/* ── PREVIEW FONKSİYONLARI ── */
+function playTrimPreviewFrom(from) {
+  if (!audioBuffer) return;
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  if (previewSource) { try { previewSource.stop(); } catch(e) {} }
+
+  previewSource = audioCtx.createBufferSource();
+  previewSource.buffer = audioBuffer;
+  previewSource.connect(audioCtx.destination);
+  playOffset      = from;
+  playStartedAt   = audioCtx.currentTime;
+  currentPlayTime = from;
+  previewSource.start(0, from, trimEnd - from);
+  previewPlaying = true;
+  $('previewPlayBtn').textContent = '⏸ Duraklat';
+  previewSource.onended = () => {
+    if (!previewPlaying) return;
+    previewPlaying  = false;
+    currentPlayTime = trimStart;
+    $('previewPlayBtn').textContent = '▶ Dinle';
+  };
+}
+
+function playTrimPreview()  { playTrimPreviewFrom(trimStart); }
+
+function stopTrimPreview() {
+  if (previewSource) { try { previewSource.stop(); } catch(e) {} previewSource = null; }
+  previewPlaying  = false;
+  currentPlayTime = trimStart;
+  updateTimeline();
+  $('previewPlayBtn').textContent = '▶ Dinle';
+}
+
+function toggleTrimPreview() {
+  if (previewPlaying) stopTrimPreview();
+  else                playTrimPreview();
+}
+
+/* animasyon döngüsü — her zaman çalışır (preview takibi) */
+function animLoop() {
+  if (previewPlaying && audioCtx) {
+    currentPlayTime = playOffset + (audioCtx.currentTime - playStartedAt);
+    if (currentPlayTime >= trimEnd) {
+      currentPlayTime = trimEnd;
+      stopTrimPreview();
+    } else {
+      updateTimeline();
+    }
+  }
+  requestAnimationFrame(animLoop);
+}
+
+/* ── ARKA PLAN GÖRSELİ ── */
+$('bgImgInput').onchange = e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const img = new Image();
+  img.onload = () => {
+    bgImage = img;
+    const name = file.name.length > 30 ? file.name.slice(0, 27) + '...' : file.name;
+    $('bgFileName').textContent = name;
+    $('bgInfo').style.display = 'block';
+    if (!isPlaying && !isRecording) drawIdle();
+  };
+  img.src = URL.createObjectURL(file);
+  e.target.value = '';
+};
+
+function removeBgImage() {
+  bgImage = null;
+  $('bgInfo').style.display = 'none';
+  $('bgFileName').textContent = '';
+  if (!isPlaying && !isRecording) drawIdle();
+}
+
+/* ── CANVAS YARDIMCILARI ── */
+function C(a) {
+  const hex = vizColor.replace('#','');
+  const r = parseInt(hex.slice(0,2), 16);
+  const g = parseInt(hex.slice(2,4), 16);
+  const b = parseInt(hex.slice(4,6), 16);
+  return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')';
+}
+
+function drawImageCover(img) {
+  const scale = Math.max(canvas.width / img.width, canvas.height / img.height);
+  const sw = canvas.width  / scale;
+  const sh = canvas.height / scale;
+  const sx = (img.width  - sw) / 2;
+  const sy = (img.height - sh) / 2;
+  ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+}
+
+function drawBG() {
+  const W = canvas.width, H = canvas.height;
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, W, H);
+
+  if (bgImage) {
+    drawImageCover(bgImage);
+    const dark = parseInt($('darkSlider').value) / 100;
+    ctx.fillStyle = 'rgba(0,0,0,' + dark + ')';
+    ctx.fillRect(0, 0, W, H);
+    return;
+  }
+
+  for (const s of STARS) {
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,' + s.a + ')';
+    ctx.fill();
+  }
+  for (const s of GOLD_STARS) {
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(212,175,55,' + s.a + ')';
+    ctx.fill();
+  }
+  const vg = ctx.createRadialGradient(W/2, H/2, 160, W/2, H/2, 560);
+  vg.addColorStop(0, 'rgba(0,0,0,0)');
+  vg.addColorStop(1, 'rgba(0,0,0,0.55)');
+  ctx.fillStyle = vg;
+  ctx.fillRect(0, 0, W, H);
+}
+
+function getTexts() {
+  const civ = $('civInput').value.toUpperCase() || 'SEMPER SAGE';
+  const era = $('eraInput').value.toUpperCase() || '';
+  const sub = $('subInput').value || '';
+  return { civ, era, sub };
+}
+
+function drawBanners() {
+  const W = canvas.width, H = canvas.height;
+  const t = getTexts();
+
+  /* üst banner */
+  ctx.fillStyle = 'rgba(0,0,0,0.45)';
+  ctx.fillRect(0, 0, W, 96);
+  ctx.strokeStyle = 'rgba(212,175,55,0.3)';
+  ctx.lineWidth = 0.5;
+  ctx.beginPath(); ctx.moveTo(44, 95.5); ctx.lineTo(496, 95.5); ctx.stroke();
+
+  ctx.textAlign  = 'center';
+  ctx.fillStyle  = '#D4AF37';
+  ctx.font       = '300 24px "Cormorant Garamond",Georgia,serif';
+  ctx.fillText(t.era ? t.civ + '  ·  ' + t.era : t.civ, W/2, 56);
+
+  if (t.sub) {
+    ctx.fillStyle = 'rgba(212,175,55,0.45)';
+    ctx.font      = '300 17px "Cormorant Garamond",Georgia,serif';
+    ctx.fillText(t.sub, W/2, 78);
+  }
+
+  /* alt banner */
+  ctx.fillStyle = 'rgba(0,0,0,0.45)';
+  ctx.fillRect(0, H - 96, W, 96);
+  ctx.strokeStyle = 'rgba(212,175,55,0.3)';
+  ctx.beginPath(); ctx.moveTo(44, H - 95.5); ctx.lineTo(496, H - 95.5); ctx.stroke();
+
+  ctx.fillStyle = '#D4AF37';
+  ctx.font      = '300 22px "Cormorant Garamond",Georgia,serif';
+  ctx.fillText('✦  SEMPER SAGE  ✦', W/2, H - 52);
+
+  ctx.fillStyle = 'rgba(212,175,55,0.32)';
+  ctx.font      = '300 13px "Cormorant Garamond",Georgia,serif';
+  ctx.fillText('WISDOM THAT NEVER EXPIRES', W/2, H - 30);
+}
+
+function drawIdle() {
+  const W = canvas.width, H = canvas.height;
+  drawBG();
+  drawBanners();
+  ctx.strokeStyle = C(0.1); ctx.lineWidth = 0.5;
+  ctx.beginPath(); ctx.arc(W/2, H/2, 170, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(W/2, H/2, 7,   0, Math.PI * 2);
+  ctx.fillStyle = C(0.22); ctx.fill();
+}
+
+/* ── VISUALIZER MODLARI ── */
+function drawCircular(data) {
+  const W = canvas.width, H = canvas.height;
+  const cx = W/2, cy = H/2, bars = 96, R = 170;
+  for (let i = 0; i < bars; i++) {
+    const angle = (i / bars) * Math.PI * 2 - Math.PI / 2;
+    const val   = data[Math.floor(i / bars * data.length)] / 255;
+    const bh    = 10 + val * 110;
+    const al    = 0.15 + val * vizAlpha;
+    ctx.strokeStyle = C(Math.min(1, al));
+    ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(angle) * (R - 8),  cy + Math.sin(angle) * (R - 8));
+    ctx.lineTo(cx + Math.cos(angle) * (R + bh), cy + Math.sin(angle) * (R + bh));
+    ctx.stroke();
+  }
+  const avg = data.reduce((a,b) => a + b, 0) / data.length / 255;
+  ctx.beginPath(); ctx.arc(cx, cy, 7 + avg * 18, 0, Math.PI * 2);
+  ctx.fillStyle = C(0.35 + avg * 0.65); ctx.fill();
+  ctx.strokeStyle = C(0.07); ctx.lineWidth = 0.5;
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+}
+
+function drawBar(data) {
+  const W = canvas.width, H = canvas.height;
+  const bars = 64, bw = 5, gap = 2.5;
+  const total = bars * (bw + gap);
+  const sx = (W - total) / 2, cy = H / 2;
+  for (let i = 0; i < bars; i++) {
+    const val = data[Math.floor(i / bars * data.length)] / 255;
+    const h   = 4 + val * 240;
+    const al  = 0.15 + val * vizAlpha;
+    ctx.fillStyle = C(Math.min(1, al));
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(sx + i*(bw+gap), cy - h/2, bw, h, 2);
+    else               ctx.rect(sx + i*(bw+gap), cy - h/2, bw, h);
+    ctx.fill();
+  }
+  ctx.strokeStyle = C(0.07); ctx.lineWidth = 0.5;
+  ctx.beginPath(); ctx.moveTo(sx - 8, cy); ctx.lineTo(sx + total + 8, cy); ctx.stroke();
+}
+
+function drawWave(data) {
+  const W = canvas.width, H = canvas.height;
+  const cy = H / 2, step = W / data.length;
+  ctx.strokeStyle = C(vizAlpha); ctx.lineWidth = 2;
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath();
+  for (let i = 0; i < data.length; i++) {
+    const v = (data[i] / 255 - 0.5) * 340;
+    if (i === 0) ctx.moveTo(0, cy + v);
+    else         ctx.lineTo(i * step, cy + v);
+  }
+  ctx.stroke();
+  ctx.strokeStyle = C(0.07); ctx.lineWidth = 0.5;
+  ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(W, cy); ctx.stroke();
+}
+
+function drawFrame(data) {
+  drawBG(); drawBanners();
+  if (!vizActive) return;
+  if      (mode === 'circular') drawCircular(data);
+  else if (mode === 'bar')      drawBar(data);
+  else                          drawWave(data);
+}
+
+function animate() {
+  animId = requestAnimationFrame(animate);
+  const data = new Uint8Array(analyser.frequencyBinCount);
+  analyser.getByteFrequencyData(data);
+  drawFrame(data);
+  if (isPlaying && audioCtx && audioBuffer) {
+    currentPlayTime = playOffset + (audioCtx.currentTime - playStartedAt);
+    currentPlayTime = Math.min(currentPlayTime, trimEnd);
+    updateTimeline();
+  }
+}
+
+/* ── AUDIO KONTROL ── */
+function buildSource() {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  analyser = audioCtx.createAnalyser();
+  analyser.fftSize = 512;
+  analyser.smoothingTimeConstant = 0.82;
+  source = audioCtx.createBufferSource();
+  source.buffer = audioBuffer;
+  source.connect(analyser);
+  return source;
+}
+
+function stopAll() {
+  if (previewPlaying) stopTrimPreview();
+  try { if (source) source.stop(); } catch(e) {}
+  if (recorder && recorder.state !== 'inactive') recorder.stop();
+  cancelAnimationFrame(animId); animId = null;
+  isPlaying = false; isRecording = false;
+  $('playBtn').disabled  = false;
+  $('playBtn').textContent = '▶  ÖN İZLE';
+  $('stopBtn').disabled  = true;
+  $('recBtn').disabled   = false;
+  $('recBtn').classList.remove('recording');
+  $('recBtn').textContent = '⏺  KAYIT BAŞLAT → VİDEO OLUŞTUR';
+  drawIdle();
+}
+
+function togglePlay() {
+  if (isPlaying) { stopAll(); return; }
+  buildSource();
+  analyser.connect(audioCtx.destination);
+  playOffset    = trimStart;
+  playStartedAt = audioCtx.currentTime;
+  currentPlayTime = trimStart;
+  source.start(0, trimStart, trimEnd - trimStart);
+  source.onended = () => { if (isPlaying) stopAll(); };
+  isPlaying = true;
+  $('playBtn').textContent = '⏸  DURAKLA';
+  $('stopBtn').disabled = false;
+  animate();
+}
+
+/* ── KAYIT ── */
+async function startRecording() {
+  if (!audioBuffer) return;
+  stopAll();
+  await new Promise(r => setTimeout(r, 120));
+
+  chunks = [];
+  $('dlWrap').style.display = 'none';
+
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') await audioCtx.resume();
+
+  analyser = audioCtx.createAnalyser();
+  analyser.fftSize = 512;
+  analyser.smoothingTimeConstant = 0.82;
+
+  const audioDest = audioCtx.createMediaStreamDestination();
+  source = audioCtx.createBufferSource();
+  source.buffer = audioBuffer;
+  source.connect(analyser);
+  source.connect(audioDest);
+  analyser.connect(audioCtx.destination);
+
+  const canvasStream = canvas.captureStream(30);
+  const combined = new MediaStream([
+    ...canvasStream.getVideoTracks(),
+    ...audioDest.stream.getAudioTracks(),
+  ]);
+
+  const mime =
+    MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus') ? 'video/webm;codecs=vp9,opus' :
+    MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus') ? 'video/webm;codecs=vp8,opus' :
+    'video/webm';
+
+  recorder = new MediaRecorder(combined, { mimeType: mime, videoBitsPerSecond: 5000000 });
+  recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+
+  recorder.onstop = () => {
+    const blob = new Blob(chunks, { type: 'video/webm' });
+    const url  = URL.createObjectURL(blob);
+    const dl   = $('dlLink');
+    dl.href = url;
+    dl.download  = audioFileName + '.webm';
+    dl.textContent = '⬇  VİDEOYU İNDİR — ' + (blob.size / 1024 / 1024).toFixed(1) + ' MB';
+    $('dlWrap').style.display = 'block';
+    setStatus('✓ Video hazır, indirebilirsin', 'ok');
+    isRecording = false;
+    $('recBtn').classList.remove('recording');
+    $('recBtn').textContent = '⏺  KAYIT BAŞLAT → VİDEO OLUŞTUR';
+    $('recBtn').disabled = false;
+    $('playBtn').disabled = false;
+    $('stopBtn').disabled = true;
+    cancelAnimationFrame(animId);
+    drawIdle();
+  };
+
+  playOffset    = trimStart;
+  playStartedAt = audioCtx.currentTime;
+  currentPlayTime = trimStart;
+  source.start(0, trimStart, trimEnd - trimStart);
+  recorder.start(200);
+  isRecording = true; isPlaying = true;
+
+  $('playBtn').disabled = true;
+  $('recBtn').disabled  = true;
+  $('recBtn').classList.add('recording');
+  $('recBtn').textContent = '⏺  KAYDEDİLİYOR...';
+  $('stopBtn').disabled = false;
+
+  const dur       = trimEnd - trimStart;
+  const startTime = Date.now();
+  const prog = setInterval(() => {
+    if (!isRecording) { clearInterval(prog); return; }
+    const elapsed = (Date.now() - startTime) / 1000;
+    const pct = Math.min(100, Math.round(elapsed / dur * 100));
+    const el  = Math.floor(elapsed);
+    const tot = Math.floor(dur);
+    setStatus('Kaydediliyor... ' + pct + '%  ·  ' + el + 's / ' + tot + 's', 'ok');
+  }, 400);
+
+  source.onended = () => {
+    clearInterval(prog);
+    if (recorder && recorder.state !== 'inactive') recorder.stop();
+    isPlaying = false;
+    $('stopBtn').disabled = true;
+  };
+
+  animate();
+}
+
+/* ── BAŞLANGIÇ ── */
+drawIdle();
+animLoop();
+
+/* drag handle event listener'ları */
+$('handleLeft').addEventListener('mousedown', e => {
+  isDraggingLeft = true; e.stopPropagation(); e.preventDefault();
+});
+$('handleRight').addEventListener('mousedown', e => {
+  isDraggingRight = true; e.stopPropagation(); e.preventDefault();
+});
+$('timelineWrapper').addEventListener('mousedown', e => {
+  if (!isDraggingLeft && !isDraggingRight) {
+    isDraggingPlayhead = true; seekTo(e); e.preventDefault();
+  }
+});
+document.addEventListener('mousemove', e => {
+  if (!audioBuffer) return;
+  if (!isDraggingLeft && !isDraggingRight && !isDraggingPlayhead) return;
+  const rect  = $('timelineWrapper').getBoundingClientRect();
+  const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+  if (isDraggingLeft) {
+    trimStart = Math.min(ratio * audioBuffer.duration, trimEnd - 0.5);
+    updateTrimUI();
+  } else if (isDraggingRight) {
+    trimEnd = Math.max(ratio * audioBuffer.duration, trimStart + 0.5);
+    updateTrimUI();
+  } else if (isDraggingPlayhead) {
+    seekTo(e);
+  }
+});
+document.addEventListener('mouseup', () => {
+  isDraggingLeft = isDraggingRight = isDraggingPlayhead = false;
+});
+</script>
+</body>
+</html>

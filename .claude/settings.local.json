@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(New-Item *)",
+      "PowerShell(Get-Content \"C:\\\\Users\\\\Ata\\\\Desktop\\\\SemperSage\\\\src\\\\index.html\" -Raw -Encoding UTF8 | Select-String -Pattern \"#FFFFFF|#FFFFFF\" -AllMatches | ForEach-Object { $_.Matches } | Select-Object -ExpandProperty Value)",
+      "PowerShell(Get-Content \"C:\\\\Users\\\\Ata\\\\Desktop\\\\SemperSage\\\\src\\\\index.html\" -Raw -Encoding UTF8 | Select-String -Pattern \"background:#[A-Fa-f0-9]{6}\" -AllMatches | ForEach-Object { $_.Matches.Value })"
+    ]
+  }
+}
