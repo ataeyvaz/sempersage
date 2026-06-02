@@ -1,6 +1,6 @@
 # Roadmap — Semper Sage Video Studio
 
-Son güncelleme: Mayıs 2026
+Son güncelleme: Haziran 2026
 
 ## Durum Göstergesi
 - ✅ Tamamlandı
@@ -13,62 +13,78 @@ Son güncelleme: Mayıs 2026
 ## FAZ 0 — Temel Kurulum
 - ✅ Node.js kuruldu
 - ✅ Electron kuruldu
-- ✅ npm projesi oluşturuldu (`npm init`)
-- ✅ `main.js` oluşturuldu
-- ✅ Mevcut HTML `src/index.html`'e taşındı
+- ✅ npm projesi oluşturuldu
+- ✅ main.js oluşturuldu
 - ✅ Uygulama ilk kez açıldı
-- 🔄 GitHub repo bağlantısı (sempersage)
-- ⏳ İlk commit
+- ✅ GitHub repo bağlantısı (sempersage)
+- ✅ .gitignore (node_modules, fonts, webm)
 
 ---
 
-## FAZ 1 — UI Düzeltme + Temel Özellikler
-**Hedef:** Kullanılabilir, okunaklı, profesyonel arayüz
+## FAZ 1 — UI + Temel Özellikler ✅
+- ✅ Sekmeli arayüz (SES / METİN / STİL / KAYIT / SES KAYIT)
+- ✅ Cormorant Garamond yerel font entegrasyonu
+- ✅ Krem/bej uygulama teması (#F5F2ED)
+- ✅ Arka plan görseli (JPG/PNG + karartma slider)
+- ✅ Yıldız gökyüzü (arka plan görseli yokken)
+- ✅ Video format seçimi (9:16 / 16:9 / 1:1)
+- ✅ Video çözünürlük: 1080p (1080x1920 / 1920x1080 / 1080x1080)
+- ✅ Visualizer toggle (açık/kapalı)
+- ✅ Visualizer modları (Dairesel / Bar / Dalga)
+- ✅ Renk paleti (5 renk seçeneği)
+- ✅ Bant opaklığı slider
+- ✅ Oynatma hızı (0.5x / 0.75x / 1x / 1.25x / 1.5x / 2x)
 
-- 🔄 Font sorunu çözülüyor
-  - [ ] `src/fonts/` klasörüne Cormorant Garamond .ttf dosyaları eklendi
-  - [ ] @font-face ile yerel font tanımları yapıldı
-- ⏳ UI yeniden tasarımı
-  - [ ] Tüm metin boyutları büyütüldü
-  - [ ] Butonlar büyük ve tıklanabilir
-  - [ ] Kartlar arası boşluk düzenlendi
-- ⏳ Arka plan görseli desteği
-  - [ ] JPG/PNG yükleme butonu
-  - [ ] Canvas'a karartılmış arka plan olarak uygulama
-  - [ ] Yıldız gökyüzü ile geçiş (toggle)
-- ⏳ Ses dalgası hassasiyet slider'ı
-  - [ ] UI'a slider eklendi
-  - [ ] analyser.fftSize veya gain değerine bağlandı
-- ⏳ Video çözünürlük seçimi
-  - [ ] 540×960 (540p) seçeneği
-  - [ ] 1080×1920 (1080p) seçeneği
-  - [ ] Canvas boyutu dinamik olarak değişiyor
-- ⏳ Intro / Outro ekranı
-  - [ ] Video başında 3 saniye: siyah + logo
-  - [ ] Video sonunda 3 saniye: siyah + logo
-  - [ ] Logo dosyası: `src/assets/logo.png`
+### Metin Kontrolleri
+- ✅ Şarkı Adı + font boyutu
+- ✅ Albüm Adı + font boyutu
+- ✅ Alt Başlık + font boyutu
+- ✅ Kanal Adı (alt bant) + font boyutu
+- ✅ Alt Slogan + font boyutu
+- ✅ Tüm metin ayarları localStorage'a kaydediliyor
+
+### Logo Sistemi
+- ✅ Logo yükleme (JPG/PNG)
+- ✅ Dairesel kırpma editörü (sürükle + zoom)
+- ✅ Konum seçimi (4 köşe)
+- ✅ Boyut ve opaklık slider
+- ✅ Logo bant içinde hizalı konumlandırma
+
+### Trim Editörü
+- ✅ Sürüklenebilir handle'lar (sol/sağ)
+- ✅ Playhead animasyonu
+- ✅ Timeline tıklama (seek)
+- ✅ Trim önizleme (Dinle/Dur)
+- ✅ Tümünü Seç butonu
+
+### Kayıt Sistemi
+- ✅ MediaRecorder ile WebM video kaydı
+- ✅ MP3 dosya ismi ile otomatik çıktı adlandırma
+- ✅ Kayıt bitince otomatik indirme
+
+### SES KAYIT Sekmesi
+- ✅ Electron desktopCapturer ile sistem sesi yakalama
+- ✅ WebM → MP3 FFmpeg dönüşümü
+- ✅ Belgelerim\SemperSageMP3 klasörüne kayıt
+- ✅ Kullanıcı tanımlı kayıt klasörü
+- ✅ Otomatik MP3 yükleme (kayıt bitince)
+- ✅ Sistem tepsisi entegrasyonu
+- ✅ Sessizlik algılama (3sn → otomatik durdur)
+- ✅ Süre sınırı (dk:sn programlama)
+- ✅ Ctrl+Alt+R global kısayol
 
 ---
 
 ## FAZ 2 — Metin ve Görsel Katmanı
-**Hedef:** Video üzerine özelleştirilebilir metin ve görseller
+**Hedef:** Video üzerine sürükle-bırak metin ve görseller
 
-- ⏳ Sürükle-bırak metin sistemi
-  - [ ] interact.js entegrasyonu
-  - [ ] Birden fazla metin katmanı eklenebilir
-  - [ ] Mouse ile serbestçe konumlandırma
-- ⏳ Metin özellikleri paneli
-  - [ ] Font seçimi (yüklü fontlardan)
-  - [ ] Font boyutu
-  - [ ] Renk seçici
-  - [ ] Hizalama (sol/orta/sağ)
-- ⏳ Yeni font yükleme
-  - [ ] .ttf / .otf dosyası seçme (Electron dialog)
-  - [ ] Anlık önizleme
-- ⏳ Görsel overlay
-  - [ ] PNG/JPG yükleme
-  - [ ] Boyutlandırma ve konumlandırma
-  - [ ] Opacity kontrolü
+- ⏳ Birden fazla serbest metin katmanı
+- ⏳ Mouse ile serbestçe konumlandırma (interact.js)
+- ⏳ Font seçimi (yüklü fontlardan)
+- ⏳ Renk seçici
+- ⏳ Hizalama (sol/orta/sağ)
+- ⏳ Yeni font yükleme (.ttf/.otf)
+- ⏳ Görsel overlay (PNG/JPG, boyut + konum + opacity)
 
 ---
 
@@ -86,18 +102,59 @@ Son güncelleme: Mayıs 2026
 ## FAZ 4 — MP4 Export
 **Hedef:** YouTube'a direkt yüklenebilir MP4
 
-- ⏳ FFmpeg sistem entegrasyonu
-  - [ ] ffmpeg.exe proje içine eklendi
-  - [ ] Node child_process ile çağrı
-  - [ ] WebM → MP4 dönüşüm
-- ⏳ Export ayarları
-  - [ ] Bitrate seçimi
-  - [ ] YouTube optimize preset
-- ⏳ İlerleme çubuğu (dönüşüm sırasında)
+- ✅ ffmpeg.exe proje içine eklendi (bin/ klasörü)
+- ⏳ WebM → MP4 dönüşüm butonu
+- ⏳ YouTube optimize preset (H.264, AAC)
+- ⏳ Export ilerleme çubuğu
+- ⏳ Bitrate seçimi
+
+---
+
+## FAZ 5 — Mini DAW
+**Hedef:** Suno müziklerine synth/piano/bass ekleyip remix yapabilmek
+
+### 5.1 Temel Altyapı
+- ⏳ Tone.js entegrasyonu (npm install tone)
+- ⏳ Ana MP3 ile senkron oynatma
+- ⏳ BPM algılama veya manuel giriş
+- ⏳ Master volume + kanal bazlı volume
+
+### 5.2 Enstrümanlar
+- ⏳ Synth Pad (Tone.PolySynth)
+- ⏳ Piano (Tone.Sampler — Salamander Piano)
+- ⏳ Bass (Tone.Synth — düşük frekans)
+- ⏳ Drum/Rhythm (Tone.Sequence — opsiyonel)
+
+### 5.3 Loop Sistemi
+- ⏳ Her enstrüman için not dizisi
+- ⏳ Görsel piano roll
+- ⏳ Loop uzunluğu (1/2/4 bar)
+- ⏳ Start/Stop zamanlaması
+
+### 5.4 Mikser
+- ⏳ Her kanal: volume + mute + solo
+- ⏳ Efektler: reverb, delay, EQ
+
+### 5.5 Export
+- ⏳ Tüm kanalları birleştir
+- ⏳ FFmpeg ile MP3 export
+- ⏳ Export edilen MP3 otomatik SES sekmesine yüklenir
+
+---
+
+## FAZ 6 — EXE Paketleme
+**Hedef:** Kurulum dosyası oluşturma
+
+- ⏳ electron-builder kurulumu
+- ⏳ Windows NSIS installer
+- ⏳ Uygulama ikonu
+- ⏳ Masaüstü kısayolu
+- ⏳ Otomatik güncelleme (opsiyonel)
 
 ---
 
 ## Notlar
 - YouTube WebM formatını kabul ediyor — FAZ 4 ertelenebilir
-- Faz 1 bitmeden Faz 2'ye geçme
-- Her fazın sonunda `git commit` yap
+- Faz sırası: 2 → 3 → 4 → 5 → 6
+- Her fazın sonunda git commit yap
+- CLAUDE.md her oturumda okunacak

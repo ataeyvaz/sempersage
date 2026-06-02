@@ -47,7 +47,10 @@ SemperSage/
 - Video/Canvas font: `'Cormorant Garamond', Georgia, serif`
 
 ## Mevcut Durum
-→ roadmap.md dosyasına bak
+FAZ 0 ve FAZ 1 tamamlandı.
+Sıradaki: FAZ 2 — Metin ve Görsel Katmanı
+
+Tamamlanan özellikler için roadmap.md dosyasına bak.
 
 ## YAPMA
 - Google Fonts CDN kullanma (Electron'da çalışmaz)

@@ -463,7 +463,7 @@ input[type=range] {
 
   <!-- SOL: CANVAS ÖN İZLEME -->
   <div class="preview-col">
-    <canvas id="vizCanvas" width="540" height="960"></canvas>
+    <canvas id="vizCanvas" width="1080" height="1920"></canvas>
     <div class="canvas-label">&#214;N &#304;ZLEME &nbsp;&middot;&nbsp; 9:16</div>
   </div>
 
@@ -476,10 +476,12 @@ input[type=range] {
       <button class="tab-btn"            onclick="switchTab('metin',this)">&#9999;&#65039; MET&#304;N</button>
       <button class="tab-btn"            onclick="switchTab('stil',this)">&#127912; ST&#304;L</button>
       <button class="tab-btn"            onclick="switchTab('kayit',this)">&#9210; KAYIT</button>
+      <button class="tab-btn"            onclick="switchTab('seskayit',this)">&#127897; SES KAYIT</button>
     </div>
 
     <!-- SEKME 1: SES -->
     <div id="tab-ses" class="tab-content tab-visible">
+
       <label for="fileInput">
         <div class="upload-area">
           <h3>MP3 / WAV Y&#220;KLE</h3>
@@ -507,6 +509,18 @@ input[type=range] {
         </div>
       </div>
 
+      <div style="margin-top:10px;">
+        <label style="font-size:11px; color:#7A6E68; display:block; margin-bottom:6px;">Oynatma Hızı</label>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button onclick="setPlaybackRate(0.5,this)">0.5x</button>
+          <button onclick="setPlaybackRate(0.75,this)">0.75x</button>
+          <button onclick="setPlaybackRate(1.0,this)" id="rateBtn_default">1x</button>
+          <button onclick="setPlaybackRate(1.25,this)">1.25x</button>
+          <button onclick="setPlaybackRate(1.5,this)">1.5x</button>
+          <button onclick="setPlaybackRate(2.0,this)">2x</button>
+        </div>
+      </div>
+
       <div class="tab-hint" style="margin-top:8px;">
         Desteklenen format: MP3, WAV, OGG<br>
         Trim ayarla, ard&#305;ndan KAYIT sekme&#287;ine ge&#231;
@@ -515,15 +529,43 @@ input[type=range] {
 
     <!-- SEKME 2: METİN -->
     <div id="tab-metin" class="tab-content">
-      <label class="field-label">Medeniyet</label>
-      <input type="text" id="civInput" placeholder="SUMER" value="SUMER">
-      <label class="field-label">D&#246;nem</label>
-      <input type="text" id="eraInput" placeholder="2000 BC" value="2000 BC">
-      <label class="field-label">Alt Ba&#351;l&#305;k &nbsp;<span style="opacity:.5;font-size:10px">(opsiyonel)</span></label>
-      <input type="text" id="subInput" placeholder="Ancient Sounds &middot; Vol. I">
+      <label class="field-label">Şarkı Adı</label>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <input type="text" id="civInput" placeholder="The First Breath" value="The First Breath" style="flex:1;">
+        <input type="number" id="civSize" value="24" min="10" max="72" style="width:60px; text-align:center;" oninput="if(!isPlaying&&!isRecording)drawIdle();">
+        <span style="font-size:12px; color:#7A6E68;">px</span>
+      </div>
+      <label class="field-label">Albüm Adı</label>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <input type="text" id="eraInput" placeholder="Semper Sage Bar · Saudade" value="Semper Sage Bar · Saudade" style="flex:1;">
+        <input type="number" id="eraSize" value="20" min="10" max="72" style="width:60px; text-align:center;" oninput="if(!isPlaying&&!isRecording)drawIdle();">
+        <span style="font-size:12px; color:#7A6E68;">px</span>
+      </div>
+      <label class="field-label">Alt Başlık &nbsp;<span style="opacity:.5;font-size:10px">(opsiyonel)</span></label>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <input type="text" id="subInput" placeholder="The Gift of Loss" style="flex:1;">
+        <input type="number" id="subSize" value="17" min="10" max="72" style="width:60px; text-align:center;" oninput="if(!isPlaying&&!isRecording)drawIdle();">
+        <span style="font-size:12px; color:#7A6E68;">px</span>
+      </div>
+      <label class="field-label" style="margin-top:10px;">Kanal Adı (Alt Bant)</label>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <input type="text" id="channelName" value="SEMPER SAGE" placeholder="SEMPER SAGE" style="flex:1;"
+               oninput="localStorage.setItem('ss_channelName',this.value); if(!isPlaying&&!isRecording)drawIdle();">
+        <input type="number" id="channelNameSize" value="22" min="10" max="60" style="width:60px; text-align:center;"
+               oninput="localStorage.setItem('ss_channelNameSize',this.value); if(!isPlaying&&!isRecording)drawIdle();">
+        <span style="font-size:12px; color:#7A6E68;">px</span>
+      </div>
+      <label class="field-label">Alt Slogan</label>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <input type="text" id="channelSlogan" value="WISDOM THAT NEVER EXPIRES" placeholder="WISDOM THAT NEVER EXPIRES" style="flex:1;"
+               oninput="localStorage.setItem('ss_channelSlogan',this.value); if(!isPlaying&&!isRecording)drawIdle();">
+        <input type="number" id="channelSloganSize" value="13" min="8" max="40" style="width:60px; text-align:center;"
+               oninput="localStorage.setItem('ss_channelSloganSize',this.value); if(!isPlaying&&!isRecording)drawIdle();">
+        <span style="font-size:12px; color:#7A6E68;">px</span>
+      </div>
       <div class="tab-hint">
-        &#220;st banner&#39;da: Medeniyet &middot; D&#246;nem<br>
-        Alt banner&#39;da: &#10022; SEMPER SAGE &#10022; (sabit)
+        Üst banner'da: Şarkı Adı · Albüm Adı<br>
+        Alt banner'da: ✦ Kanal Adı ✦ · Alt Slogan
       </div>
     </div>
 
@@ -546,6 +588,51 @@ input[type=range] {
           <input type="range" id="darkSlider" min="0" max="90" value="50"
                  oninput="$('darkVal').textContent=this.value+'%'; if(!isPlaying&&!isRecording)drawIdle();">
           <span class="slider-val" id="darkVal">50%</span>
+        </div>
+      </div>
+
+      <!-- BANT SAYDAMLIĞI -->
+      <div class="slider-row" style="margin-top:14px;">
+        <label style="font-size:11px;color:#7A6E68;white-space:nowrap;">Üst/Alt Bant Opaklığı</label>
+        <input type="range" id="bannerOpacity" min="0" max="90" value="45"
+               oninput="bannerOpacityVal=parseInt(this.value); localStorage.setItem('ss_bannerOpacityVal',this.value); $('bannerOpacityVal').textContent=this.value+'%'; if(!isPlaying&&!isRecording)drawIdle();">
+        <span class="slider-val" id="bannerOpacityVal">45%</span>
+      </div>
+
+      <!-- LOGO / WATERMARK -->
+      <label class="field-label" style="margin-top:14px;">Logo / Watermark</label>
+      <div class="btn-row">
+        <button onclick="$('logoImgInput').click()">🔰 LOGO YÜKLE</button>
+      </div>
+      <input type="file" id="logoImgInput" accept="image/png,image/jpeg">
+      <div id="logoInfo" style="display:none;">
+        <div class="bg-info">
+          <span class="bg-info-name" id="logoFileName"></span>
+          <button class="bg-remove-btn" onclick="removeLogo()" title="Kaldır">✕ Kaldır</button>
+        </div>
+        <div id="logoEditor" style="margin-top:10px;">
+          <div style="display:flex; gap:16px; align-items:flex-start;">
+            <div style="position:relative; flex-shrink:0;">
+              <canvas id="logoCropCanvas" width="120" height="120"
+                style="border-radius:50%; border:2px solid #D4AF37; cursor:move; display:block;">
+              </canvas>
+              <div style="font-size:10px; color:#7A6E68; text-align:center; margin-top:4px;">sürükle · hizala</div>
+            </div>
+            <div style="flex:1;">
+              <label style="font-size:11px; color:#7A6E68; display:block; margin-bottom:2px;">Yakınlaştır</label>
+              <input type="range" id="logoZoom" min="50" max="200" value="100" style="width:100%; margin-bottom:8px;">
+              <label style="font-size:11px; color:#7A6E68; display:block; margin-bottom:2px;">Video Boyutu</label>
+              <input type="range" id="logoSize" min="5" max="30" value="15" style="width:100%; margin-bottom:8px;">
+              <label style="font-size:11px; color:#7A6E68; display:block; margin-bottom:2px;">Opaklık</label>
+              <input type="range" id="logoOpacity" min="10" max="100" value="80" style="width:100%;">
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-top:10px;">
+            <button onclick="setLogoPos('topLeft')">↖ Sol Üst</button>
+            <button onclick="setLogoPos('topRight')">↗ Sağ Üst</button>
+            <button onclick="setLogoPos('bottomLeft')">↙ Sol Alt</button>
+            <button onclick="setLogoPos('bottomRight')" id="posBtn_bottomRight" class="active">↘ Sağ Alt</button>
+          </div>
         </div>
       </div>
 
@@ -594,7 +681,103 @@ input[type=range] {
       <div class="tab-hint" style="margin-top:auto;">
         &#199;&#305;kt&#305;: WebM &nbsp;&middot;&nbsp; YouTube &amp; CapCut uyumlu<br>
         Kay&#305;t s&#252;resi m&#252;zik uzunlu&#287;u kadard&#305;r &#8212; otomatik durur<br>
-        &#199;&#246;z&#252;n&#252;rl&#252;k: 540 &times; 960 &nbsp;(9:16)
+        &#199;&#246;z&#252;n&#252;rl&#252;k: 1080 &times; 1920 &nbsp;(9:16)
+      </div>
+    </div>
+
+    <!-- SEKME 5: SES KAYIT -->
+    <div id="tab-seskayit" class="tab-content" style="overflow-y:auto;">
+
+      <!-- KAYIT KLASÖRÜ -->
+      <label class="field-label" style="margin-top:0;">Kayıt Klasörü</label>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <input type="text" id="recordFolderPath" readonly
+          placeholder="Klasör seçilmedi..."
+          style="flex:1; font-size:12px; font-family:'Segoe UI',sans-serif;">
+        <button onclick="selectRecordFolder()" style="white-space:nowrap; padding:6px 10px; font-size:12px; letter-spacing:0.5px;">&#128193; Se&#231;</button>
+      </div>
+      <div style="font-size:11px; color:#7A6E68; margin-top:4px;">
+        Varsay&#305;lan: Belgelerim\SemperSageMP3
+      </div>
+
+      <!-- DOSYA ADI -->
+      <label class="field-label">Dosya Ad&#305;</label>
+      <input type="text" id="recordFileName" value="kayit" placeholder="dosya-adi (uzants&#305;z)">
+
+      <!-- OTOMATİK DURDURMA SEÇENEKLERİ -->
+      <div style="display:flex; flex-direction:column; gap:8px;
+        padding:10px; border:1px solid #E8E2D9;
+        border-radius:6px; margin-top:14px; margin-bottom:0;">
+
+        <label style="display:flex; align-items:center;
+          gap:8px; font-size:13px; color:#2C2422; cursor:pointer;">
+          <input type="checkbox" id="autoStopSilence">
+          &#128263; Ses kesilince otomatik durdur (3 sn sessizlik)
+        </label>
+
+        <label style="display:flex; align-items:center;
+          gap:8px; font-size:13px; color:#2C2422; cursor:pointer;">
+          <input type="checkbox" id="timeLimitToggle"
+            onchange="toggleTimeLimit(this.checked)">
+          &#9201; S&#252;re s&#305;n&#305;r&#305;
+        </label>
+
+        <div id="timeLimitInputs" style="display:none;
+          align-items:center; gap:6px; margin-left:24px;">
+          <input type="number" id="timeLimitMin"
+            value="3" min="0" max="60"
+            style="width:60px; text-align:center;">
+          <span style="font-size:13px; color:#7A6E68;">dk</span>
+          <input type="number" id="timeLimitSec"
+            value="0" min="0" max="59"
+            style="width:60px; text-align:center;">
+          <span style="font-size:13px; color:#7A6E68;">sn</span>
+        </div>
+      </div>
+
+      <!-- KAYIT BUTONLARI -->
+      <div style="display:flex; gap:8px; margin-top:10px; margin-bottom:10px;">
+        <button id="startRecBtn" onclick="startWasapiRecording()"
+          style="flex:1; padding:10px; background:#2C2422;
+          color:#F5F2ED; border:none; border-radius:6px;
+          font-size:13px; cursor:pointer; letter-spacing:0.5px;">
+          &#9210; Kay&#305;t Ba&#351;lat
+        </button>
+        <button id="stopRecBtn" onclick="stopWasapiRecording()"
+          disabled
+          style="flex:1; padding:10px; background:#D4AF37;
+          color:#2C2422; border:none; border-radius:6px;
+          font-size:13px; cursor:pointer; opacity:0.4; letter-spacing:0.5px;">
+          &#9632; Kay&#305;t Durdur
+        </button>
+      </div>
+
+      <!-- SÜRE SAYACI -->
+      <div id="recTimer" style="font-size:26px;
+        font-weight:600; color:#D4AF37;
+        text-align:center; display:none;
+        margin-bottom:6px; letter-spacing:3px;">
+        00:00
+      </div>
+
+      <!-- DURUM -->
+      <div id="wasapiStatus" style="font-size:12px;
+        color:#7A6E68; text-align:center; min-height:18px;">
+        Haz&#305;r &#8212; sistem sesini &#231;al ve kay&#305;t ba&#351;lat
+      </div>
+
+      <!-- KLASÖRÜ AÇ (kayıt sonrası görünür) -->
+      <div id="openFolderWrap" style="display:none; margin-top:10px;">
+        <button onclick="window.audioRecorder.openFolder(recordFolderPath)"
+          style="width:100%; padding:9px; font-size:12px; letter-spacing:1px;
+          border:1px solid #D4AF37; background:rgba(212,175,55,0.08); color:#2C2422;">
+          &#128193; Klas&#246;r&#252; A&#231;
+        </button>
+      </div>
+
+      <div class="tab-hint" style="margin-top:auto;">
+        Sistem sesi (WASAPI Loopback) &#8212; bilgisayardan &#231;&#305;kan t&#252;m sesi kaydeder<br>
+        Kay&#305;t bitti&#287;inde MP3 otomatik SES sekmesine y&#252;klenir
       </div>
     </div>
 
@@ -608,8 +791,18 @@ let vizActive     = false;
 let vizColor      = '#D4AF37';
 let vizAlpha      = 0.85;
 let audioFileName = 'semper-sage';
-let bgImage       = null;
+let bgImage          = null;
+let bannerOpacityVal = 45;
+let logoImage        = null;
+let logoPosition   = 'bottomRight';
+let logoSizePct    = 15;
+let logoOpacityVal = 0.8;
+let isDraggingLogo = false;
+let dragStartX = 0, dragStartY = 0;
+let cropOffsetX = 0, cropOffsetY = 0;
+let logoZoom = 1;
 let audioCtx, analyser, source, audioBuffer;
+let currentPlaybackRate = 1.0;
 let isPlaying   = false;
 let isRecording = false;
 let animId      = null;
@@ -664,9 +857,9 @@ const setStatus = (msg, cls='') => {
 function setFormat(fmt, btn) {
   document.querySelectorAll('[data-format]').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
-  if      (fmt === '9:16')  { canvas.width = 540; canvas.height = 960; }
-  else if (fmt === '16:9')  { canvas.width = 960; canvas.height = 540; }
-  else                      { canvas.width = 540; canvas.height = 540; }
+  if      (fmt === '9:16')  { canvas.width = 1080; canvas.height = 1920; }
+  else if (fmt === '16:9')  { canvas.width = 1920; canvas.height = 1080; }
+  else                      { canvas.width = 1080; canvas.height = 1080; }
   buildStars();
   if (!isPlaying && !isRecording) drawIdle();
 }
@@ -876,6 +1069,126 @@ function removeBgImage() {
   if (!isPlaying && !isRecording) drawIdle();
 }
 
+/* ── LOGO ── */
+$('logoImgInput').addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const img = new Image();
+  img.onload = () => {
+    onLogoLoad(img);
+    const name = file.name.length > 30 ? file.name.slice(0, 27) + '...' : file.name;
+    $('logoFileName').textContent = name;
+    $('logoInfo').style.display = 'block';
+  };
+  img.src = URL.createObjectURL(file);
+  e.target.value = '';
+});
+
+function onLogoLoad(img) {
+  logoImage = img;
+  cropOffsetX = 0;
+  cropOffsetY = 0;
+  logoZoom = 1;
+  renderCropCanvas();
+  if (!isPlaying && !isRecording) drawIdle();
+}
+
+function removeLogo() {
+  logoImage = null;
+  $('logoInfo').style.display = 'none';
+  $('logoFileName').textContent = '';
+  if (!isPlaying && !isRecording) drawIdle();
+}
+
+function renderCropCanvas() {
+  const cc = document.getElementById('logoCropCanvas');
+  const cCtx = cc.getContext('2d');
+  const size = 120;
+  cCtx.clearRect(0, 0, size, size);
+  cCtx.save();
+  cCtx.beginPath();
+  cCtx.arc(size/2, size/2, size/2, 0, Math.PI*2);
+  cCtx.clip();
+  if (logoImage) {
+    const scale = logoZoom * (size / Math.min(logoImage.width, logoImage.height));
+    const iw = logoImage.width * scale;
+    const ih = logoImage.height * scale;
+    const ix = (size - iw) / 2 + cropOffsetX;
+    const iy = (size - ih) / 2 + cropOffsetY;
+    cCtx.drawImage(logoImage, ix, iy, iw, ih);
+  }
+  cCtx.restore();
+  if (!isPlaying && !isRecording) drawIdle();
+}
+
+(function() {
+  const cc = document.getElementById('logoCropCanvas');
+  cc.addEventListener('mousedown', e => {
+    isDraggingLogo = true;
+    dragStartX = e.clientX - cropOffsetX;
+    dragStartY = e.clientY - cropOffsetY;
+  });
+  document.addEventListener('mousemove', e => {
+    if (!isDraggingLogo) return;
+    cropOffsetX = e.clientX - dragStartX;
+    cropOffsetY = e.clientY - dragStartY;
+    localStorage.setItem('ss_cropOffsetX', cropOffsetX);
+    localStorage.setItem('ss_cropOffsetY', cropOffsetY);
+    renderCropCanvas();
+  });
+  document.addEventListener('mouseup', () => { isDraggingLogo = false; });
+
+  document.getElementById('logoZoom').oninput = function() {
+    logoZoom = this.value / 100;
+    localStorage.setItem('ss_logoZoom', this.value);
+    renderCropCanvas();
+  };
+  document.getElementById('logoSize').oninput = function() {
+    logoSizePct = parseInt(this.value);
+    localStorage.setItem('ss_logoSizePct', this.value);
+    if (!isPlaying && !isRecording) drawIdle();
+  };
+  document.getElementById('logoOpacity').oninput = function() {
+    logoOpacityVal = parseInt(this.value) / 100;
+    localStorage.setItem('ss_logoOpacityVal', this.value);
+    if (!isPlaying && !isRecording) drawIdle();
+  };
+})();
+
+function setLogoPos(pos) {
+  logoPosition = pos;
+  localStorage.setItem('ss_logoPosition', pos);
+  document.querySelectorAll('[id^="posBtn_"]').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById('posBtn_' + pos);
+  if (btn) btn.classList.add('active');
+  if (!isPlaying && !isRecording) drawIdle();
+}
+
+function drawLogo() {
+  if (!logoImage) return;
+  const cc = document.getElementById('logoCropCanvas');
+  const size    = canvas.width * (logoSizePct / 100);
+  const bannerH = 96;
+  const padding = canvas.width * 0.015;
+  let lx, ly;
+  if (logoPosition === 'topLeft') {
+    lx = padding;                       ly = Math.max(0, bannerH/2 - size/2);
+  } else if (logoPosition === 'topRight') {
+    lx = canvas.width - size - padding; ly = Math.max(0, bannerH/2 - size/2);
+  } else if (logoPosition === 'bottomLeft') {
+    lx = padding;                       ly = Math.min(canvas.height - size, canvas.height - bannerH/2 - size/2);
+  } else {
+    lx = canvas.width - size - padding; ly = Math.min(canvas.height - size, canvas.height - bannerH/2 - size/2);
+  }
+  ctx.save();
+  ctx.globalAlpha = logoOpacityVal;
+  ctx.beginPath();
+  ctx.arc(lx + size/2, ly + size/2, size/2, 0, Math.PI*2);
+  ctx.clip();
+  ctx.drawImage(cc, lx, ly, size, size);
+  ctx.restore();
+}
+
 /* ── CANVAS YARDIMCILARI ── */
 function C(a) {
   const hex = vizColor.replace('#','');
@@ -938,36 +1251,43 @@ function drawBanners() {
   const t = getTexts();
 
   /* üst banner */
-  ctx.fillStyle = 'rgba(0,0,0,0.45)';
+  ctx.fillStyle = 'rgba(0,0,0,' + (bannerOpacityVal/100) + ')';
   ctx.fillRect(0, 0, W, 96);
   ctx.strokeStyle = 'rgba(212,175,55,0.3)';
   ctx.lineWidth = 0.5;
   ctx.beginPath(); ctx.moveTo(44, 95.5); ctx.lineTo(496, 95.5); ctx.stroke();
 
+  const civSizeEl = document.getElementById('civSize');
+  const eraSizeEl = document.getElementById('eraSize');
+  const subSizeEl = document.getElementById('subSize');
+
   ctx.textAlign  = 'center';
   ctx.fillStyle  = '#D4AF37';
-  ctx.font       = '300 24px "Cormorant Garamond",Georgia,serif';
+  ctx.font       = '300 ' + (civSizeEl.value||24) + 'px "Cormorant Garamond",Georgia,serif';
   ctx.fillText(t.era ? t.civ + '  ·  ' + t.era : t.civ, W/2, 56);
 
   if (t.sub) {
     ctx.fillStyle = 'rgba(212,175,55,0.45)';
-    ctx.font      = '300 17px "Cormorant Garamond",Georgia,serif';
+    ctx.font      = '300 ' + (subSizeEl.value||17) + 'px "Cormorant Garamond",Georgia,serif';
     ctx.fillText(t.sub, W/2, 78);
   }
 
   /* alt banner */
-  ctx.fillStyle = 'rgba(0,0,0,0.45)';
+  ctx.fillStyle = 'rgba(0,0,0,' + (bannerOpacityVal/100) + ')';
   ctx.fillRect(0, H - 96, W, 96);
   ctx.strokeStyle = 'rgba(212,175,55,0.3)';
   ctx.beginPath(); ctx.moveTo(44, H - 95.5); ctx.lineTo(496, H - 95.5); ctx.stroke();
 
-  ctx.fillStyle = '#D4AF37';
-  ctx.font      = '300 22px "Cormorant Garamond",Georgia,serif';
-  ctx.fillText('✦  SEMPER SAGE  ✦', W/2, H - 52);
+  const channelName   = document.getElementById('channelName').value   || 'SEMPER SAGE';
+  const channelSlogan = document.getElementById('channelSlogan').value || 'WISDOM THAT NEVER EXPIRES';
 
-  ctx.fillStyle = 'rgba(212,175,55,0.32)';
-  ctx.font      = '300 13px "Cormorant Garamond",Georgia,serif';
-  ctx.fillText('WISDOM THAT NEVER EXPIRES', W/2, H - 30);
+  ctx.fillStyle = '#D4AF37';
+  ctx.font      = '300 ' + (document.getElementById('channelNameSize').value||22) + 'px "Cormorant Garamond",Georgia,serif';
+  ctx.fillText('✦  ' + channelName + '  ✦', W/2, H - 52);
+
+  ctx.fillStyle = 'rgba(212,175,55,0.45)';
+  ctx.font      = '300 ' + (document.getElementById('channelSloganSize').value||13) + 'px "Cormorant Garamond",Georgia,serif';
+  ctx.fillText(channelSlogan, W/2, H - 30);
 }
 
 function drawIdle() {
@@ -978,6 +1298,7 @@ function drawIdle() {
   ctx.beginPath(); ctx.arc(W/2, H/2, 170, 0, Math.PI * 2); ctx.stroke();
   ctx.beginPath(); ctx.arc(W/2, H/2, 7,   0, Math.PI * 2);
   ctx.fillStyle = C(0.22); ctx.fill();
+  drawLogo();
 }
 
 /* ── VISUALIZER MODLARI ── */
@@ -1040,10 +1361,12 @@ function drawWave(data) {
 
 function drawFrame(data) {
   drawBG(); drawBanners();
-  if (!vizActive) return;
-  if      (mode === 'circular') drawCircular(data);
-  else if (mode === 'bar')      drawBar(data);
-  else                          drawWave(data);
+  if (vizActive) {
+    if      (mode === 'circular') drawCircular(data);
+    else if (mode === 'bar')      drawBar(data);
+    else                          drawWave(data);
+  }
+  drawLogo();
 }
 
 function animate() {
@@ -1059,6 +1382,13 @@ function animate() {
 }
 
 /* ── AUDIO KONTROL ── */
+function setPlaybackRate(rate, btn) {
+  currentPlaybackRate = rate;
+  document.querySelectorAll('[onclick^="setPlaybackRate"]').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (source) source.playbackRate.value = rate;
+}
+
 function buildSource() {
   if (audioCtx.state === 'suspended') audioCtx.resume();
   analyser = audioCtx.createAnalyser();
@@ -1066,6 +1396,7 @@ function buildSource() {
   analyser.smoothingTimeConstant = 0.82;
   source = audioCtx.createBufferSource();
   source.buffer = audioBuffer;
+  source.playbackRate.value = currentPlaybackRate;
   source.connect(analyser);
   return source;
 }
@@ -1119,6 +1450,7 @@ async function startRecording() {
   const audioDest = audioCtx.createMediaStreamDestination();
   source = audioCtx.createBufferSource();
   source.buffer = audioBuffer;
+  source.playbackRate.value = currentPlaybackRate;
   source.connect(analyser);
   source.connect(audioDest);
   analyser.connect(audioCtx.destination);
@@ -1190,7 +1522,286 @@ async function startRecording() {
   animate();
 }
 
+/* ── SES KAYIT (desktopCapturer) ── */
+let mediaRecorder = null;
+let recordedChunks = [];
+let recordFolderPath = '';
+let recTimerInterval = null;
+let recStartTime = null;
+let silenceCheckInterval = null;
+let timeLimitTimeout = null;
+
+function toggleTimeLimit(checked) {
+  document.getElementById('timeLimitInputs').style.display =
+    checked ? 'flex' : 'none';
+}
+
+window.addEventListener('DOMContentLoaded', async () => {
+  /* ── localStorage geri yükle ── */
+  (function restoreSettings() {
+    const s = k => localStorage.getItem(k);
+
+    if (s('ss_channelName'))   $('channelName').value   = s('ss_channelName');
+    if (s('ss_channelSlogan')) $('channelSlogan').value = s('ss_channelSlogan');
+
+    if (s('ss_bannerOpacityVal')) {
+      bannerOpacityVal = parseInt(s('ss_bannerOpacityVal'));
+      $('bannerOpacity').value = bannerOpacityVal;
+      $('bannerOpacityVal').textContent = bannerOpacityVal + '%';
+    }
+
+    if (s('ss_logoPosition')) {
+      logoPosition = s('ss_logoPosition');
+      document.querySelectorAll('[id^="posBtn_"]').forEach(b => b.classList.remove('active'));
+      const btn = document.getElementById('posBtn_' + logoPosition);
+      if (btn) btn.classList.add('active');
+    }
+
+    if (s('ss_logoSizePct')) {
+      logoSizePct = parseInt(s('ss_logoSizePct'));
+      document.getElementById('logoSize').value = logoSizePct;
+    }
+
+    if (s('ss_logoOpacityVal')) {
+      logoOpacityVal = parseInt(s('ss_logoOpacityVal')) / 100;
+      document.getElementById('logoOpacity').value = parseInt(s('ss_logoOpacityVal'));
+    }
+
+    if (s('ss_logoZoom')) {
+      logoZoom = parseFloat(s('ss_logoZoom')) / 100;
+      document.getElementById('logoZoom').value = s('ss_logoZoom');
+    }
+
+    if (s('ss_cropOffsetX')) cropOffsetX = parseFloat(s('ss_cropOffsetX'));
+    if (s('ss_cropOffsetY')) cropOffsetY = parseFloat(s('ss_cropOffsetY'));
+
+    const savedNameSize = s('ss_channelNameSize');
+    if (savedNameSize) document.getElementById('channelNameSize').value = savedNameSize;
+    const savedSloganSize = s('ss_channelSloganSize');
+    if (savedSloganSize) document.getElementById('channelSloganSize').value = savedSloganSize;
+  })();
+
+  document.getElementById('rateBtn_default').classList.add('active');
+
+  if (window.audioRecorder) {
+    recordFolderPath = await window.audioRecorder.getDocumentsPath();
+    const el = document.getElementById('recordFolderPath');
+    if (el) el.value = recordFolderPath;
+
+    window.audioRecorder.onHotkeyStart(() => startWasapiRecording());
+    window.audioRecorder.onHotkeyStop(() => stopWasapiRecording());
+    window.audioRecorder.onOpenRecordFolder(() => {
+      window.audioRecorder.openFolder(recordFolderPath);
+    });
+  }
+});
+
+async function selectRecordFolder() {
+  const folder = await window.audioRecorder.selectFolder();
+  if (folder) {
+    recordFolderPath = folder;
+    document.getElementById('recordFolderPath').value = folder;
+  }
+}
+
+async function startWasapiRecording() {
+  try {
+    window.audioRecorder.updateTray(true);
+    document.getElementById('wasapiStatus').textContent =
+      'Ekran kaynağı alınıyor...';
+    document.getElementById('wasapiStatus').style.color = '#7A6E68';
+
+    const sources = await window.audioRecorder.getDesktopSources();
+    if (!sources || sources.length === 0) {
+      document.getElementById('wasapiStatus').textContent =
+        'Hata: Ekran kaynağı bulunamadı';
+      return;
+    }
+    const sourceId = sources[0].id;
+
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: {
+        mandatory: {
+          chromeMediaSource: 'desktop',
+          chromeMediaSourceId: sourceId
+        }
+      },
+      video: {
+        mandatory: {
+          chromeMediaSource: 'desktop',
+          chromeMediaSourceId: sourceId
+        }
+      }
+    });
+
+    const audioTracks = stream.getAudioTracks();
+    if (audioTracks.length === 0) {
+      document.getElementById('wasapiStatus').textContent =
+        '⚠ Ses kanalı bulunamadı.';
+      stream.getTracks().forEach(t => t.stop());
+      return;
+    }
+
+    stream.getVideoTracks().forEach(t => t.stop());
+
+    const audioStream = new MediaStream(audioTracks);
+    recordedChunks = [];
+
+    mediaRecorder = new MediaRecorder(audioStream, {
+      mimeType: MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+        ? 'audio/webm;codecs=opus'
+        : 'audio/webm'
+    });
+
+    mediaRecorder.ondataavailable = (e) => {
+      if (e.data.size > 0) recordedChunks.push(e.data);
+    };
+
+    mediaRecorder.onstop = async () => {
+      await finishRecording();
+    };
+
+    mediaRecorder.start(1000);
+
+    if (document.getElementById('autoStopSilence').checked) {
+      const audioContext = new AudioContext();
+      const silenceSource = audioContext.createMediaStreamSource(audioStream);
+      const analyserNode = audioContext.createAnalyser();
+      analyserNode.fftSize = 256;
+      silenceSource.connect(analyserNode);
+      const dataArray = new Uint8Array(analyserNode.frequencyBinCount);
+      let silenceStart = null;
+
+      silenceCheckInterval = setInterval(() => {
+        analyserNode.getByteFrequencyData(dataArray);
+        const avg = dataArray.reduce((a, b) => a + b, 0) / dataArray.length;
+        if (avg < 5) {
+          if (!silenceStart) silenceStart = Date.now();
+          else if (Date.now() - silenceStart > 3000) {
+            clearInterval(silenceCheckInterval);
+            stopWasapiRecording();
+          }
+        } else {
+          silenceStart = null;
+        }
+      }, 500);
+    }
+
+    if (document.getElementById('timeLimitToggle').checked) {
+      const min = parseInt(document.getElementById('timeLimitMin').value) || 0;
+      const sec = parseInt(document.getElementById('timeLimitSec').value) || 0;
+      const totalMs = (min * 60 + sec) * 1000;
+      if (totalMs > 0) {
+        timeLimitTimeout = setTimeout(() => stopWasapiRecording(), totalMs);
+      }
+    }
+
+    document.getElementById('startRecBtn').disabled = true;
+    document.getElementById('startRecBtn').style.opacity = '0.4';
+    document.getElementById('stopRecBtn').disabled = false;
+    document.getElementById('stopRecBtn').style.opacity = '1';
+    document.getElementById('wasapiStatus').textContent =
+      '⏺ Kaydediliyor — sistem sesini çal';
+    document.getElementById('wasapiStatus').style.color = '#c0392b';
+    document.getElementById('recTimer').style.display = 'block';
+    document.getElementById('openFolderWrap').style.display = 'none';
+
+    recStartTime = Date.now();
+    recTimerInterval = setInterval(() => {
+      const elapsed = Math.floor((Date.now() - recStartTime) / 1000);
+      const m = String(Math.floor(elapsed / 60)).padStart(2, '0');
+      const s = String(elapsed % 60).padStart(2, '0');
+      document.getElementById('recTimer').textContent = m + ':' + s;
+    }, 1000);
+
+  } catch (err) {
+    document.getElementById('wasapiStatus').textContent =
+      'Hata: ' + err.message;
+    document.getElementById('wasapiStatus').style.color = '#c0392b';
+  }
+}
+
+async function stopWasapiRecording() {
+  if (!mediaRecorder || mediaRecorder.state === 'inactive') return;
+  clearInterval(silenceCheckInterval);
+  clearTimeout(timeLimitTimeout);
+  silenceCheckInterval = null;
+  timeLimitTimeout = null;
+  window.audioRecorder.updateTray(false);
+  clearInterval(recTimerInterval);
+  document.getElementById('wasapiStatus').textContent = 'İşleniyor...';
+  mediaRecorder.stop();
+
+  document.getElementById('startRecBtn').disabled = false;
+  document.getElementById('startRecBtn').style.opacity = '1';
+  document.getElementById('stopRecBtn').disabled = true;
+  document.getElementById('stopRecBtn').style.opacity = '0.4';
+  document.getElementById('recTimer').style.display = 'none';
+  document.getElementById('recTimer').textContent = '00:00';
+}
+
+async function finishRecording() {
+  try {
+    const fileName = document.getElementById('recordFileName').value || 'kayit';
+    const mp3Path = recordFolderPath + '\\' + fileName + '.mp3';
+    const tempPath = await window.audioRecorder.getTempPath();
+
+    const blob = new Blob(recordedChunks, { type: 'audio/webm' });
+    const arrayBuffer = await blob.arrayBuffer();
+    const uint8Array = new Uint8Array(arrayBuffer);
+
+    document.getElementById('wasapiStatus').textContent = 'Diske yazılıyor...';
+    await window.audioRecorder.saveWebm(Array.from(uint8Array), tempPath);
+
+    document.getElementById('wasapiStatus').textContent = "MP3'e dönüştürülüyor...";
+    const result = await window.audioRecorder.convertToMp3(tempPath, mp3Path);
+
+    if (result.success) {
+      document.getElementById('wasapiStatus').textContent =
+        '✓ Kaydedildi: ' + mp3Path;
+      document.getElementById('wasapiStatus').style.color = '#27ae60';
+      document.getElementById('openFolderWrap').style.display = 'block';
+      setTimeout(() => autoLoadRecordedFile(mp3Path), 500);
+    } else {
+      document.getElementById('wasapiStatus').textContent = 'Dönüştürme hatası';
+      document.getElementById('wasapiStatus').style.color = '#c0392b';
+    }
+  } catch (err) {
+    document.getElementById('wasapiStatus').textContent =
+      'Hata: ' + err.message;
+    document.getElementById('wasapiStatus').style.color = '#c0392b';
+  }
+}
+
+async function autoLoadRecordedFile(filePath) {
+  try {
+    const fileUrl = 'file:///' + filePath.replace(/\\/g, '/');
+    const response = await fetch(fileUrl);
+    const blob = await response.blob();
+    const fileName = filePath.split('\\').pop();
+    const file = new File([blob], fileName, { type: 'audio/mpeg' });
+
+    const dataTransfer = new DataTransfer();
+    dataTransfer.items.add(file);
+    document.getElementById('fileInput').files = dataTransfer.files;
+    document.getElementById('fileInput').dispatchEvent(new Event('change'));
+
+    /* SES sekmesine geç */
+    const sesBtn = document.querySelector('.tab-btn');
+    if (sesBtn) switchTab('ses', sesBtn);
+
+    document.getElementById('wasapiStatus').textContent =
+      '✓ Uygulama yüklendi — trim ve video oluşturabilirsin';
+  } catch (err) {
+    document.getElementById('wasapiStatus').textContent =
+      '✓ Kaydedildi. Manuel yükle: ' + filePath;
+  }
+}
+
 /* ── BAŞLANGIÇ ── */
+canvas.style.cursor = 'zoom-in';
+canvas.addEventListener('click', openPreview);
+
 drawIdle();
 animLoop();
 
@@ -1224,6 +1835,25 @@ document.addEventListener('mousemove', e => {
 document.addEventListener('mouseup', () => {
   isDraggingLeft = isDraggingRight = isDraggingPlayhead = false;
 });
+
+function openPreview() {
+  const modal = document.getElementById('previewModal');
+  const pc    = document.getElementById('previewCanvas');
+  pc.width  = canvas.width;
+  pc.height = canvas.height;
+  const pCtx = pc.getContext('2d');
+  pCtx.drawImage(canvas, 0, 0);
+  modal.style.display = 'flex';
+}
+
+function closePreview() {
+  document.getElementById('previewModal').style.display = 'none';
+}
 </script>
+
+<div id="previewModal" onclick="closePreview()" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.92); z-index:9999; cursor:zoom-out; align-items:center; justify-content:center;">
+  <canvas id="previewCanvas" style="max-height:90vh; max-width:90vw; object-fit:contain;"></canvas>
+</div>
+
 </body>
 </html>
