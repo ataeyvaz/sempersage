@@ -1,0 +1,81 @@
+const { BrowserWindow, ipcMain, dialog } = require('electron');
+const path = require('path');
+const fs = require('fs');
+
+let dawWindow = null;
+
+function createDAWWindow() {
+  if (dawWindow) {
+    dawWindow.focus();
+    return dawWindow;
+  }
+
+  dawWindow = new BrowserWindow({
+    width: 1400,
+    height: 900,
+    minWidth: 1100,
+    minHeight: 700,
+    title: 'Semper Sage · DAW Studio',
+    backgroundColor: '#060606',
+    webPreferences: {
+      preload: path.join(__dirname, 'daw-preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false
+    }
+  });
+
+  dawWindow.loadFile(path.join(__dirname, 'daw.html'));
+  dawWindow.setMenuBarVisibility(false);
+
+  dawWindow.on('closed', () => {
+    dawWindow = null;
+  });
+
+  return dawWindow;
+}
+
+// IPC Handler'lar
+function registerDAWHandlers(mainWin, ffmpegPath) {
+
+  ipcMain.handle('daw:load-audio-dialog', async () => {
+    const result = await dialog.showOpenDialog(dawWindow, {
+      properties: ['openFile', 'multiSelections'],
+      filters: [{
+        name: 'Ses Dosyaları',
+        extensions: ['mp3', 'wav', 'ogg', 'flac']
+      }]
+    });
+    if (!result.canceled) return result.filePaths;
+    return [];
+  });
+
+  ipcMain.handle('daw:save-file', async (event, data, filePath) => {
+    try {
+      fs.writeFileSync(filePath, data);
+      return { success: true };
+    } catch(err) {
+      return { success: false, error: err.message };
+    }
+  });
+
+  ipcMain.handle('daw:read-file', async (event, filePath) => {
+    try {
+      const data = fs.readFileSync(filePath);
+      return { success: true, data: Array.from(data) };
+    } catch(err) {
+      return { success: false, error: err.message };
+    }
+  });
+
+  ipcMain.on('daw:close', () => {
+    if (dawWindow) dawWindow.close();
+  });
+
+  ipcMain.on('daw:export-done', (event, mp3Path) => {
+    if (mainWin) {
+      mainWin.webContents.send('daw:export-done', mp3Path);
+    }
+  });
+}
+
+module.exports = { createDAWWindow, registerDAWHandlers };

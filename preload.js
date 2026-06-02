@@ -8,8 +8,11 @@ contextBridge.exposeInMainWorld('audioRecorder', {
   openFolder:      (p)                 => ipcRenderer.invoke('open-folder', p),
   saveWebm:        (buffer, tempPath)  => ipcRenderer.invoke('save-webm', buffer, tempPath),
   getDesktopSources:   ()              => ipcRenderer.invoke('get-desktop-sources'),
+  getDesktopPath:      ()              => ipcRenderer.invoke('get-desktop-path'),
+  convertToMp4:        (webmPath, mp4Path) => ipcRenderer.invoke('convert-to-mp4', webmPath, mp4Path),
   updateTray:          (isRecording)   => ipcRenderer.invoke('update-tray', isRecording),
   onHotkeyStart:       (cb)            => ipcRenderer.on('hotkey-start-recording', cb),
   onHotkeyStop:        (cb)            => ipcRenderer.on('hotkey-stop-recording', cb),
   onOpenRecordFolder:  (cb)            => ipcRenderer.on('open-record-folder', cb),
+  openDAW:             ()              => ipcRenderer.invoke('open-daw'),
 });

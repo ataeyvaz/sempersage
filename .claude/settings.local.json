@@ -6,7 +6,8 @@
       "PowerShell(Get-Content \"C:\\\\Users\\\\Ata\\\\Desktop\\\\SemperSage\\\\src\\\\index.html\" -Raw -Encoding UTF8 | Select-String -Pattern \"background:#[A-Fa-f0-9]{6}\" -AllMatches | ForEach-Object { $_.Matches.Value })",
       "Bash(node -e \"const m=require\\('./main.js'\\)\")",
       "Bash(echo \"EXIT: $?\")",
-      "Bash(node -e \"require\\('./preload.js'\\)\")"
+      "Bash(node -e \"require\\('./preload.js'\\)\")",
+      "Bash(npm start *)"
     ]
   }
 }

@@ -454,9 +454,24 @@ input[type=range] {
 </head>
 <body>
 
-<header>
+<header style="position:relative;">
   <h1>&#10022;&nbsp; SEMPER SAGE &middot; VIDEO STUDIO &nbsp;&#10022;</h1>
   <p>MP3 &rarr; WEBM &nbsp;&middot;&nbsp; AUDIO VISUALIZER &nbsp;&middot;&nbsp; 9:16 FORMAT</p>
+  <button onclick="window.audioRecorder.openDAW()"
+    style="
+      position:absolute; right:20px; top:50%;
+      transform:translateY(-50%);
+      background:transparent;
+      border:1px solid rgba(212,175,55,0.4);
+      color:#D4AF37;
+      padding:5px 12px;
+      font-size:11px;
+      letter-spacing:1.5px;
+      cursor:pointer;
+      border-radius:3px;
+    ">
+    &#127899; DAW
+  </button>
 </header>
 
 <div class="main">
@@ -510,15 +525,15 @@ input[type=range] {
       </div>
 
       <div style="margin-top:10px;">
-        <label style="font-size:11px; color:#7A6E68; display:block; margin-bottom:6px;">Oynatma Hızı</label>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button onclick="setPlaybackRate(0.5,this)">0.5x</button>
-          <button onclick="setPlaybackRate(0.75,this)">0.75x</button>
-          <button onclick="setPlaybackRate(1.0,this)" id="rateBtn_default">1x</button>
-          <button onclick="setPlaybackRate(1.25,this)">1.25x</button>
-          <button onclick="setPlaybackRate(1.5,this)">1.5x</button>
-          <button onclick="setPlaybackRate(2.0,this)">2x</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <label style="font-size:11px; color:#7A6E68;">Oynatma Hızı</label>
+          <span id="rateDisplay" style="font-size:13px; font-weight:600; color:#D4AF37;">1.0x</span>
         </div>
+        <input type="range" id="playbackRateSlider" min="25" max="200" value="100" step="5" style="width:100%;">
+        <div style="display:flex; justify-content:space-between; font-size:10px; color:#7A6E68; margin-top:2px;">
+          <span>0.25x</span><span>0.5x</span><span>1x</span><span>1.5x</span><span>2x</span>
+        </div>
+        <button onclick="resetPlaybackRate()" style="width:100%; margin-top:6px; padding:5px; font-size:11px;">↺ Normal Hız (1x)</button>
       </div>
 
       <div class="tab-hint" style="margin-top:8px;">
@@ -677,6 +692,14 @@ input[type=range] {
       <div class="status" id="status">&#214;nce SES sekmesinden dosya y&#252;kleyin</div>
       <div id="dlWrap" style="display:none;">
         <a class="dl-btn" id="dlLink" href="#">&#11015;&nbsp; V&#304;DEOYU &#304;ND&#304;R (.webm)</a>
+        <button id="mp4ConvertBtn" onclick="convertToMp4()"
+          style="display:none; width:100%; margin-top:8px; padding:10px;
+          background:#2C2422; color:#F5F2ED; border:none; border-radius:6px;
+          font-size:13px; cursor:pointer;">
+          🎬 MP4'e Dönüştür (YouTube)
+        </button>
+        <div id="mp4Status" style="font-size:12px; color:#7A6E68;
+          text-align:center; margin-top:6px; min-height:16px;"></div>
       </div>
       <div class="tab-hint" style="margin-top:auto;">
         &#199;&#305;kt&#305;: WebM &nbsp;&middot;&nbsp; YouTube &amp; CapCut uyumlu<br>
@@ -791,6 +814,8 @@ let vizActive     = false;
 let vizColor      = '#D4AF37';
 let vizAlpha      = 0.85;
 let audioFileName = 'semper-sage';
+let lastVideoBlob = null;
+let lastFileName  = '';
 let bgImage          = null;
 let bannerOpacityVal = 45;
 let logoImage        = null;
@@ -1382,11 +1407,24 @@ function animate() {
 }
 
 /* ── AUDIO KONTROL ── */
-function setPlaybackRate(rate, btn) {
-  currentPlaybackRate = rate;
-  document.querySelectorAll('[onclick^="setPlaybackRate"]').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  if (source) source.playbackRate.value = rate;
+(function() {
+  const rateSlider  = document.getElementById('playbackRateSlider');
+  const rateDisplay = document.getElementById('rateDisplay');
+
+  rateSlider.oninput = function() {
+    currentPlaybackRate = this.value / 100;
+    rateDisplay.textContent = currentPlaybackRate.toFixed(2) + 'x';
+    if (source && source.playbackRate)        source.playbackRate.value = currentPlaybackRate;
+    if (previewSource && previewSource.playbackRate) previewSource.playbackRate.value = currentPlaybackRate;
+  };
+})();
+
+function resetPlaybackRate() {
+  currentPlaybackRate = 1.0;
+  document.getElementById('playbackRateSlider').value = 100;
+  document.getElementById('rateDisplay').textContent = '1.0x';
+  if (source && source.playbackRate)        source.playbackRate.value = 1.0;
+  if (previewSource && previewSource.playbackRate) previewSource.playbackRate.value = 1.0;
 }
 
 function buildSource() {
@@ -1476,7 +1514,14 @@ async function startRecording() {
     dl.href = url;
     dl.download  = audioFileName + '.webm';
     dl.textContent = '⬇  VİDEOYU İNDİR — ' + (blob.size / 1024 / 1024).toFixed(1) + ' MB';
+    lastVideoBlob = blob;
+    lastFileName  = audioFileName;
     $('dlWrap').style.display = 'block';
+    $('mp4ConvertBtn').style.display = 'block';
+    $('mp4Status').textContent = '';
+    $('mp4ConvertBtn').disabled = false;
+    $('mp4ConvertBtn').textContent = '🎬 MP4\'e Dönüştür (YouTube)';
+    $('mp4ConvertBtn').style.background = '#2C2422';
     setStatus('✓ Video hazır, indirebilirsin', 'ok');
     isRecording = false;
     $('recBtn').classList.remove('recording');
@@ -1520,6 +1565,43 @@ async function startRecording() {
   };
 
   animate();
+}
+
+/* ── MP4 EXPORT ── */
+async function convertToMp4() {
+  const btn    = $('mp4ConvertBtn');
+  const status = $('mp4Status');
+
+  btn.disabled = true;
+  btn.textContent = '⏳ Dönüştürülüyor...';
+  status.textContent = 'Bu işlem birkaç dakika sürebilir...';
+  status.style.color = '#7A6E68';
+
+  const tempWebm = (await window.audioRecorder.getTempPath())
+    .replace('.webm', '-video.webm');
+
+  const arrayBuffer = await lastVideoBlob.arrayBuffer();
+  await window.audioRecorder.saveWebm(
+    Array.from(new Uint8Array(arrayBuffer)),
+    tempWebm
+  );
+
+  const desktopPath = await window.audioRecorder.getDesktopPath();
+  const mp4Path = desktopPath + '\\' + lastFileName + '.mp4';
+
+  const result = await window.audioRecorder.convertToMp4(tempWebm, mp4Path);
+
+  if (result.success) {
+    btn.textContent = '✅ MP4 Hazır';
+    btn.style.background = '#27ae60';
+    status.textContent = '📁 ' + mp4Path;
+    status.style.color = '#27ae60';
+  } else {
+    btn.disabled = false;
+    btn.textContent = '🎬 MP4\'e Dönüştür (YouTube)';
+    status.textContent = 'Hata oluştu, tekrar dene';
+    status.style.color = '#c0392b';
+  }
 }
 
 /* ── SES KAYIT (desktopCapturer) ── */
@@ -1581,7 +1663,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     if (savedSloganSize) document.getElementById('channelSloganSize').value = savedSloganSize;
   })();
 
-  document.getElementById('rateBtn_default').classList.add('active');
+  document.getElementById('rateDisplay').textContent = '1.0x';
 
   if (window.audioRecorder) {
     recordFolderPath = await window.audioRecorder.getDocumentsPath();

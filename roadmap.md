@@ -110,45 +110,86 @@ Son güncelleme: Haziran 2026
 
 ---
 
-## FAZ 5 — Mini DAW
-**Hedef:** Suno müziklerine synth/piano/bass ekleyip remix yapabilmek
+## FAZ 5 — Semper Sage DAW
 
-### 5.1 Temel Altyapı
-- ⏳ Tone.js entegrasyonu (npm install tone)
-- ⏳ Ana MP3 ile senkron oynatma
-- ⏳ BPM algılama veya manuel giriş
-- ⏳ Master volume + kanal bazlı volume
+**Hedef:** Çok katmanlı ses editörü + synth/piano/bass
+**Mimari:** Ayrı Electron penceresi, Tone.js ses motoru
+**Dosya yapısı:** daw/ klasörü altında modüler yapı
 
-### 5.2 Enstrümanlar
+### Sprint 1 — Temel Pencere + Timeline (Öncelik)
+- ⏳ Tone.js kurulumu (npm install tone)
+- ⏳ daw/ klasör yapısı oluşturuldu
+- ⏳ DAW BrowserWindow (daw-main.js)
+- ⏳ daw.html temel layout (altın + siyah tema)
+- ⏳ daw-preload.js IPC köprüsü
+- ⏳ Ana uygulamaya "DAW Aç" butonu
+- ⏳ Transport bar (Play/Stop/BPM)
+- ⏳ Tone.Transport entegrasyonu
+- ⏳ EventBus ve ProjectState sınıfları
+
+### Sprint 2 — MP3 Klip ve Waveform
+- ⏳ Track ekleme/silme UI
+- ⏳ MP3 dosya yükleme (drag-drop + seçici)
+- ⏳ decodeAudioData ile waveform çizimi
+- ⏳ Klipleri timeline üzerinde sürükle/bırak
+- ⏳ Snap-to-grid (BPM bazlı)
+- ⏳ Playhead animasyonu
+
+### Sprint 3 — Trim + Fade
+- ⏳ Klip kenarlarından trim handle
+- ⏳ Trim offset hesaplama
+- ⏳ Fade in/out eğri çizimi
+- ⏳ Gain envelope ses motoruna bağlama
+
+### Sprint 4 — Enstrümanlar
 - ⏳ Synth Pad (Tone.PolySynth)
-- ⏳ Piano (Tone.Sampler — Salamander Piano)
-- ⏳ Bass (Tone.Synth — düşük frekans)
-- ⏳ Drum/Rhythm (Tone.Sequence — opsiyonel)
+- ⏳ Piano (Tone.Sampler — Salamander)
+- ⏳ Bass (Tone.Synth)
+- ⏳ Her enstrüman için preset sistemi
+- ⏳ Loop manager
 
-### 5.3 Loop Sistemi
-- ⏳ Her enstrüman için not dizisi
-- ⏳ Görsel piano roll
-- ⏳ Loop uzunluğu (1/2/4 bar)
-- ⏳ Start/Stop zamanlaması
+### Sprint 5 — Piano Roll
+- ⏳ Canvas tabanlı grid (pitch × zaman)
+- ⏳ Mouse ile nota ekle/sil/boyutlandır
+- ⏳ Nota quantize (1/4, 1/8, 1/16)
+- ⏳ Velocity düzenleme
+- ⏳ Tone.Part ile çalma
 
-### 5.4 Mikser
-- ⏳ Her kanal: volume + mute + solo
-- ⏳ Efektler: reverb, delay, EQ
+### Sprint 6 — Mixer + Export
+- ⏳ Channel strip (volume/pan/mute/solo)
+- ⏳ Master strip
+- ⏳ Reverb, Delay, EQ efektleri
+- ⏳ OfflineAudioContext ile bounce
+- ⏳ FFmpeg WAV → MP3
+- ⏳ MP3 ana uygulamaya otomatik yükleme
 
-### 5.5 Export
-- ⏳ Tüm kanalları birleştir
-- ⏳ FFmpeg ile MP3 export
-- ⏳ Export edilen MP3 otomatik SES sekmesine yüklenir
+### Veri Formatı
+Proje dosyası: .sage-daw (JSON)
+BPM: 120 varsayılan
+Time signature: 4/4
+
+### Bağımlılıklar
+- ⏳ Tone.js (npm install tone)
+- OfflineAudioContext (built-in)
+- FFmpeg (mevcut bin/ffmpeg.exe)
+- Salamander Piano samples (Sprint 4'te indirilecek)
+
+### IPC Kanalları
+- daw:open → DAW penceresini aç
+- daw:load-audio → MP3 gönder
+- daw:export-done → MP3 hazır
+- daw:request-ffmpeg → FFmpeg çalıştır
 
 ---
 
 ## FAZ 6 — EXE Paketleme
-**Hedef:** Kurulum dosyası oluşturma
+**Hedef:** Windows kurulum dosyası
 
 - ⏳ electron-builder kurulumu
 - ⏳ Windows NSIS installer
-- ⏳ Uygulama ikonu
-- ⏳ Masaüstü kısayolu
+- ⏳ Uygulama ikonu (src/assets/icon.ico)
+- ⏳ Masaüstü + başlat menüsü kısayolu
+- ⏳ DAW modülü pakete dahil
 - ⏳ Otomatik güncelleme (opsiyonel)
 
 ---

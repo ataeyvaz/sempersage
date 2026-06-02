@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Semper Sage · DAW Studio</title>
+<style>
+@font-face {
+  font-family: 'Cormorant Garamond';
+  src: url('../src/fonts/CormorantGaramond-Light.ttf') format('truetype');
+  font-weight: 300; font-style: normal;
+}
+@font-face {
+  font-family: 'Cormorant Garamond';
+  src: url('../src/fonts/CormorantGaramond-Regular.ttf') format('truetype');
+  font-weight: 400; font-style: normal;
+}
+@font-face {
+  font-family: 'Cormorant SC';
+  src: url('../src/fonts/CormorantSC-Light.ttf') format('truetype');
+  font-weight: 300; font-style: normal;
+}
+
+:root {
+  --gold: #D4AF37;
+  --bg: #060606;
+  --bg-secondary: #0f0f0f;
+  --bg-tertiary: #1a1a1a;
+  --border: rgba(212,175,55,0.15);
+  --text: #F5F2ED;
+  --text-secondary: rgba(245,242,237,0.6);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* TOOLBAR */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo {
+  font-family: 'Cormorant SC', Georgia, serif;
+  font-size: 14px;
+  font-weight: 300;
+  letter-spacing: 2px;
+  color: var(--gold);
+}
+
+.project-name {
+  font-size: 13px;
+  color: var(--text-secondary);
+  padding: 4px 10px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+
+.toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  padding: 6px 14px;
+  cursor: pointer;
+  transition: all 0.15s;
+  border-radius: 3px;
+}
+
+.btn:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.btn-primary {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--bg);
+}
+
+.btn-primary:hover {
+  background: #c9a432;
+}
+
+/* TRANSPORT BAR */
+.transport {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 10px 16px;
+  background: var(--bg-tertiary);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.transport-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.transport-btn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: all 0.15s;
+}
+
+.transport-btn:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.transport-btn.active {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--bg);
+}
+
+.transport-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.transport-display {
+  font-family: 'Consolas', monospace;
+  font-size: 18px;
+  color: var(--gold);
+  letter-spacing: 1px;
+}
+
+.bpm-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bpm-label {
+  font-size: 11px;
+  color: var(--text-secondary);
+  letter-spacing: 0.5px;
+}
+
+.bpm-value {
+  font-size: 14px;
+  color: var(--text);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  padding: 4px 8px;
+  border-radius: 3px;
+  width: 50px;
+  text-align: center;
+}
+
+/* MAIN AREA */
+.main-area {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+/* TRACK LIST (sol panel) */
+.track-list {
+  width: 200px;
+  background: var(--bg-secondary);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.track-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.track-list-title {
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--text-secondary);
+}
+
+.add-track-btn {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--gold);
+  font-size: 14px;
+  cursor: pointer;
+  border-radius: 3px;
+}
+
+.add-track-btn:hover {
+  background: var(--gold);
+  color: var(--bg);
+}
+
+.tracks-container {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.track-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.track-item:hover {
+  background: var(--bg-tertiary);
+}
+
+.track-item.selected {
+  background: rgba(212,175,55,0.1);
+  border-left: 2px solid var(--gold);
+}
+
+.track-color {
+  width: 4px;
+  height: 32px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.track-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.track-name {
+  font-size: 12px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.track-type {
+  font-size: 10px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.track-controls {
+  display: flex;
+  gap: 4px;
+}
+
+.track-btn {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 9px;
+  cursor: pointer;
+  border-radius: 2px;
+}
+
+.track-btn:hover {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+
+.track-btn.active {
+  background: var(--gold);
+  color: var(--bg);
+  border-color: var(--gold);
+}
+
+/* TIMELINE (sağ, geniş) */
+.timeline-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.timeline-ruler {
+  height: 28px;
+  background: var(--bg-tertiary);
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  flex-shrink: 0;
+}
+
+.timeline-content {
+  flex: 1;
+  background: var(--bg);
+  position: relative;
+  overflow: auto;
+}
+
+.timeline-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, var(--border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+  background-size: 100px 80px;
+  pointer-events: none;
+}
+
+.timeline-tracks {
+  position: relative;
+}
+
+.timeline-track {
+  height: 80px;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+
+.clip {
+  position: absolute;
+  top: 8px;
+  height: calc(100% - 16px);
+  background: rgba(212,175,55,0.2);
+  border: 1px solid var(--gold);
+  border-radius: 4px;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.clip-label {
+  font-size: 10px;
+  color: var(--gold);
+  padding: 4px 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.5), transparent);
+  z-index: 1;
+}
+
+.clip-waveform {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* VOLUME SLIDER */
+.track-volume {
+  width: 50px;
+  height: 4px;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+
+/* CONTEXT MENU */
+.context-menu {
+  position: fixed;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 4px 0;
+  min-width: 120px;
+  z-index: 1000;
+  display: none;
+}
+
+.context-menu-item {
+  padding: 8px 12px;
+  font-size: 12px;
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+.context-menu-item:hover {
+  background: var(--bg-tertiary);
+  color: var(--gold);
+}
+
+.context-menu-item.danger {
+  color: #C0392B;
+}
+
+.context-menu-item.danger:hover {
+  background: rgba(192,57,43,0.2);
+}
+
+/* DROP ZONE */
+.timeline-content.drag-over {
+  background: rgba(212,175,55,0.05);
+}
+
+.timeline-content.drag-over::after {
+  content: 'Ses dosyasını buraya bırak';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 14px;
+  color: var(--gold);
+  letter-spacing: 1px;
+  pointer-events: none;
+}
+
+.playhead {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 100%;
+  background: var(--gold);
+  z-index: 100;
+  pointer-events: none;
+}
+
+.playhead::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: -5px;
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 6px solid var(--gold);
+}
+
+/* BOTTOM PANEL */
+.bottom-panel {
+  height: 200px;
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.bottom-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.bottom-tab {
+  padding: 8px 16px;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s;
+}
+
+.bottom-tab:hover {
+  color: var(--text);
+}
+
+.bottom-tab.active {
+  color: var(--gold);
+  border-bottom-color: var(--gold);
+}
+
+.bottom-content {
+  flex: 1;
+  padding: 12px;
+  overflow: auto;
+}
+
+.panel-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--text-secondary);
+  font-size: 12px;
+  letter-spacing: 0.5px;
+}
+</style>
+</head>
+<body>
+
+<!-- TOOLBAR -->
+<div class="toolbar">
+  <div class="toolbar-left">
+    <span class="logo">✦ SEMPER SAGE · DAW</span>
+    <input type="text" class="project-name" value="Yeni Proje" id="projectName">
+  </div>
+  <div class="toolbar-right">
+    <button class="btn" onclick="loadAudio()">📂 Ses Yükle</button>
+    <button class="btn btn-primary" onclick="exportProject()">⬇ Export</button>
+  </div>
+</div>
+
+<!-- TRANSPORT BAR -->
+<div class="transport">
+  <div class="transport-controls">
+    <button class="transport-btn" onclick="skipToStart()" title="Başa Git">⏮</button>
+    <button class="transport-btn" onclick="togglePlay()" id="playBtn" title="Oynat/Duraklat">▶</button>
+    <button class="transport-btn" onclick="stopPlayback()" title="Durdur">⏹</button>
+    <button class="transport-btn" onclick="toggleRecord()" id="recBtn" title="Kayıt">⏺</button>
+  </div>
+  <div class="transport-info">
+    <span class="transport-display" id="timeDisplay">00:00:00</span>
+    <div class="bpm-control">
+      <span class="bpm-label">BPM</span>
+      <input type="number" class="bpm-value" value="120" id="bpmInput" min="20" max="300">
+    </div>
+    <div class="bpm-control">
+      <span class="bpm-label">Süre</span>
+      <span class="transport-display" id="durationDisplay" style="font-size:14px;">3:00</span>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN AREA -->
+<div class="main-area">
+
+  <!-- TRACK LIST (sol panel) -->
+  <div class="track-list">
+    <div class="track-list-header">
+      <span class="track-list-title">TRACKS</span>
+      <button class="add-track-btn" onclick="addTrack()" title="Yeni Track">+</button>
+    </div>
+    <div class="tracks-container" id="tracksContainer">
+      <!-- Track'ler buraya dinamik olarak eklenecek -->
+      <div class="track-item selected" data-id="1">
+        <div class="track-color" style="background:#D4AF37;"></div>
+        <div class="track-info">
+          <div class="track-name">Master</div>
+          <div class="track-type">Audio</div>
+        </div>
+        <div class="track-controls">
+          <button class="track-btn" title="Mute">M</button>
+          <button class="track-btn" title="Solo">S</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIMELINE (sağ, geniş) -->
+  <div class="timeline-area">
+    <div class="timeline-ruler" id="timelineRuler"></div>
+    <div class="timeline-content" id="timelineContent">
+      <div class="timeline-grid"></div>
+      <div class="timeline-tracks" id="timelineTracks">
+        <!-- Timeline track'leri buraya eklenecek -->
+        <div class="timeline-track">
+          <div class="clip" style="left:50px; width:200px;">
+            <span class="clip-label">Audio Clip</span>
+          </div>
+        </div>
+      </div>
+      <div class="playhead" id="playhead" style="left:0;"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM PANEL -->
+<div class="bottom-panel">
+  <div class="bottom-tabs">
+    <button class="bottom-tab active" onclick="switchBottomTab('piano', this)">🎹 Piano Roll</button>
+    <button class="bottom-tab" onclick="switchBottomTab('mixer', this)">🎚 Mixer</button>
+    <button class="bottom-tab" onclick="switchBottomTab('effects', this)">🎛 Effects</button>
+  </div>
+  <div class="bottom-content" id="bottomContent">
+    <div class="panel-placeholder">
+      Piano Roll — Track seçin veya MIDI ekleyin
+    </div>
+  </div>
+</div>
+
+<!-- CONTEXT MENU -->
+<div class="context-menu" id="contextMenu">
+  <div class="context-menu-item" onclick="renameSelectedTrack()">✏️ Yeniden Adlandır</div>
+  <div class="context-menu-item" onclick="duplicateSelectedTrack()">📋 Kopyala</div>
+  <div class="context-menu-item danger" onclick="deleteSelectedTrack()">🗑️ Sil</div>
+</div>
+
+<script type="module">
+import eventBus from './js/core/event-bus.js';
+import projectState from './js/core/project-state.js';
+import { TRACK_COLORS, TRACK_HEIGHT, IPC_CHANNELS } from './js/core/constants.js';
+
+window.eventBus = eventBus;
+window.projectState = projectState;
+window.TRACK_COLORS = TRACK_COLORS;
+
+let isPlaying = false;
+let isRecording = false;
+let playheadPosition = 0;
+let animationId = null;
+let selectedTrackId = null;
+let audioContext = null;
+let activeSources = [];
+let playStartTime = 0;
+let pixelsPerSecond = 100;
+const audioBuffers = new Map();
+const waveformCache = new Map();
+
+window.togglePlay = function() {
+  if (isPlaying) {
+    pausePlayback();
+  } else {
+    startPlayback();
+  }
+};
+
+function startPlayback() {
+  if (!audioContext) {
+    audioContext = new AudioContext();
+  }
+  if (audioContext.state === 'suspended') {
+    audioContext.resume();
+  }
+
+  const tracks = projectState.get('tracks');
+  const currentTime = playheadPosition / pixelsPerSecond;
+
+  activeSources = [];
+
+  tracks.forEach(track => {
+    if (track.mute) return;
+
+    const hasSolo = tracks.some(t => t.solo);
+    if (hasSolo && !track.solo) return;
+
+    track.clips.forEach(clip => {
+      const audioBuffer = audioBuffers.get(clip.id);
+      if (!audioBuffer) return;
+
+      const clipEnd = clip.startTime + clip.duration;
+      if (currentTime >= clipEnd) return;
+
+      const source = audioContext.createBufferSource();
+      source.buffer = audioBuffer;
+
+      const gainNode = audioContext.createGain();
+      gainNode.gain.value = track.volume * clip.gain;
+
+      source.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+
+      let offset = 0;
+      let delay = 0;
+
+      if (currentTime > clip.startTime) {
+        offset = currentTime - clip.startTime + clip.offset;
+      } else {
+        delay = clip.startTime - currentTime;
+        offset = clip.offset;
+      }
+
+      const duration = clip.duration - offset + clip.offset;
+      source.start(audioContext.currentTime + delay, offset, duration);
+
+      activeSources.push({ source, gainNode, trackId: track.id });
+    });
+  });
+
+  playStartTime = audioContext.currentTime - (playheadPosition / pixelsPerSecond);
+  isPlaying = true;
+
+  const btn = document.getElementById('playBtn');
+  btn.textContent = '⏸';
+  btn.classList.add('active');
+
+  animate();
+}
+
+function pausePlayback() {
+  activeSources.forEach(({ source }) => {
+    try { source.stop(); } catch(e) {}
+  });
+  activeSources = [];
+
+  isPlaying = false;
+  cancelAnimationFrame(animationId);
+
+  const btn = document.getElementById('playBtn');
+  btn.textContent = '▶';
+  btn.classList.remove('active');
+}
+
+window.stopPlayback = function() {
+  activeSources.forEach(({ source }) => {
+    try { source.stop(); } catch(e) {}
+  });
+  activeSources = [];
+
+  isPlaying = false;
+  playheadPosition = 0;
+  cancelAnimationFrame(animationId);
+
+  document.getElementById('playBtn').textContent = '▶';
+  document.getElementById('playBtn').classList.remove('active');
+  document.getElementById('playhead').style.left = '0px';
+  document.getElementById('timeDisplay').textContent = '00:00:00';
+};
+
+window.skipToStart = function() {
+  const wasPlaying = isPlaying;
+  if (wasPlaying) pausePlayback();
+
+  playheadPosition = 0;
+  document.getElementById('playhead').style.left = '0px';
+  document.getElementById('timeDisplay').textContent = '00:00:00';
+
+  if (wasPlaying) startPlayback();
+};
+
+window.toggleRecord = function() {
+  isRecording = !isRecording;
+  const btn = document.getElementById('recBtn');
+  btn.classList.toggle('active', isRecording);
+};
+
+window.addTrack = function() {
+  const colorIndex = projectState.get('tracks').length % TRACK_COLORS.length;
+  const track = {
+    id: 'track_' + Math.random().toString(36).substr(2, 9),
+    name: 'Track ' + (projectState.get('tracks').length + 1),
+    type: 'audio',
+    color: TRACK_COLORS[colorIndex],
+    volume: 1,
+    pan: 0,
+    mute: false,
+    solo: false,
+    clips: []
+  };
+  projectState.addTrack(track);
+  renderTracks();
+};
+
+window.loadAudio = async function() {
+  if (window.dawBridge) {
+    const files = await window.dawBridge.loadAudioFile();
+    if (files && files.length > 0) {
+      for (const filePath of files) {
+        await loadAudioTrack(filePath);
+      }
+    }
+  }
+};
+
+async function loadAudioTrack(filePath) {
+  const fileName = filePath.split(/[/\\]/).pop().replace(/\.[^/.]+$/, '');
+  const colorIndex = projectState.get('tracks').length % TRACK_COLORS.length;
+
+  const clipId = 'clip_' + Math.random().toString(36).substr(2, 9);
+  const track = {
+    id: 'track_' + Math.random().toString(36).substr(2, 9),
+    name: fileName,
+    type: 'audio',
+    color: TRACK_COLORS[colorIndex],
+    volume: 1,
+    mute: false,
+    solo: false,
+    clips: [{
+      id: clipId,
+      filePath: filePath,
+      startTime: 0,
+      offset: 0,
+      duration: 0,
+      fadeIn: 0,
+      fadeOut: 0,
+      gain: 1
+    }]
+  };
+
+  projectState.addTrack(track);
+  renderTracks();
+
+  await decodeAndDrawWaveform(track.id, track.clips[0]);
+}
+
+async function decodeAndDrawWaveform(trackId, clip) {
+  if (!window.dawBridge) return;
+
+  const result = await window.dawBridge.readFile(clip.filePath);
+  if (!result.success) {
+    console.error('Dosya okunamadı:', result.error);
+    return;
+  }
+
+  const buffer = new Uint8Array(result.data).buffer;
+
+  if (!audioContext) {
+    audioContext = new AudioContext();
+  }
+
+  try {
+    const audioBuffer = await audioContext.decodeAudioData(buffer);
+    audioBuffers.set(clip.id, audioBuffer);
+
+    clip.duration = audioBuffer.duration;
+    projectState.updateTrack(trackId, { clips: projectState.get('tracks').find(t => t.id === trackId).clips });
+
+    updateProjectDuration();
+    renderTracks();
+
+    const canvas = document.querySelector(`[data-clip-id="${clip.id}"] .clip-waveform`);
+    if (canvas) {
+      drawWaveform(canvas, audioBuffer, projectState.get('tracks').find(t => t.id === trackId).color);
+    }
+  } catch (err) {
+    console.error('Audio decode hatası:', err);
+  }
+}
+
+function drawWaveform(canvas, audioBuffer, color) {
+  const ctx = canvas.getContext('2d');
+  const data = audioBuffer.getChannelData(0);
+  const step = Math.ceil(data.length / canvas.width);
+  const amp = canvas.height / 2;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = color.replace(')', ',0.1)').replace('rgb', 'rgba').replace('#', '');
+
+  const hex = color.replace('#', '');
+  const r = parseInt(hex.slice(0, 2), 16);
+  const g = parseInt(hex.slice(2, 4), 16);
+  const b = parseInt(hex.slice(4, 6), 16);
+  ctx.strokeStyle = `rgba(${r},${g},${b},0.8)`;
+  ctx.lineWidth = 1;
+
+  ctx.beginPath();
+  for (let i = 0; i < canvas.width; i++) {
+    let min = 1, max = -1;
+    for (let j = 0; j < step; j++) {
+      const idx = i * step + j;
+      if (idx < data.length) {
+        const val = data[idx];
+        if (val < min) min = val;
+        if (val > max) max = val;
+      }
+    }
+    const y1 = amp + min * amp * 0.9;
+    const y2 = amp + max * amp * 0.9;
+    ctx.moveTo(i, y1);
+    ctx.lineTo(i, y2);
+  }
+  ctx.stroke();
+
+  ctx.strokeStyle = `rgba(${r},${g},${b},0.2)`;
+  ctx.beginPath();
+  ctx.moveTo(0, amp);
+  ctx.lineTo(canvas.width, amp);
+  ctx.stroke();
+}
+
+function updateProjectDuration() {
+  const tracks = projectState.get('tracks');
+  let maxDuration = 180;
+
+  tracks.forEach(track => {
+    track.clips.forEach(clip => {
+      const endTime = clip.startTime + clip.duration;
+      if (endTime > maxDuration) maxDuration = endTime;
+    });
+  });
+
+  projectState.set('duration', Math.ceil(maxDuration));
+
+  const m = Math.floor(maxDuration / 60);
+  const s = Math.floor(maxDuration % 60);
+  document.getElementById('durationDisplay').textContent = `${m}:${String(s).padStart(2, '0')}`;
+}
+
+window.exportProject = function() {
+  console.log('Proje:', projectState.toJSON());
+};
+
+window.switchBottomTab = function(tab, btn) {
+  document.querySelectorAll('.bottom-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+
+  const content = document.getElementById('bottomContent');
+  const labels = {
+    piano: 'Piano Roll — Track seçin veya MIDI ekleyin',
+    mixer: 'Mixer — Track seviyelerini ayarlayın',
+    effects: 'Effects — Efekt zinciri ekleyin'
+  };
+  content.innerHTML = `<div class="panel-placeholder">${labels[tab]}</div>`;
+};
+
+function animate() {
+  if (!isPlaying) return;
+
+  const elapsed = audioContext.currentTime - playStartTime;
+  playheadPosition = elapsed * pixelsPerSecond;
+
+  document.getElementById('playhead').style.left = playheadPosition + 'px';
+
+  const seconds = elapsed;
+  const h = String(Math.floor(seconds / 3600)).padStart(2, '0');
+  const m = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
+  const s = String(Math.floor(seconds % 60)).padStart(2, '0');
+  document.getElementById('timeDisplay').textContent = `${h}:${m}:${s}`;
+
+  const duration = projectState.get('duration');
+  if (elapsed >= duration) {
+    window.stopPlayback();
+    return;
+  }
+
+  animationId = requestAnimationFrame(animate);
+}
+
+function renderTracks() {
+  const tracks = projectState.get('tracks');
+  const container = document.getElementById('tracksContainer');
+  const timeline = document.getElementById('timelineTracks');
+
+  let trackHtml = '';
+  let timelineHtml = '';
+
+  tracks.forEach((track, index) => {
+    const isSelected = track.id === selectedTrackId;
+
+    trackHtml += `
+      <div class="track-item ${isSelected ? 'selected' : ''}" data-id="${track.id}"
+           onclick="selectTrack('${track.id}')"
+           oncontextmenu="showTrackContextMenu(event, '${track.id}')">
+        <div class="track-color" style="background:${track.color};"></div>
+        <div class="track-info">
+          <div class="track-name">${track.name}</div>
+          <div class="track-type">${track.type}</div>
+        </div>
+        <div class="track-controls" onclick="event.stopPropagation()">
+          <button class="track-btn ${track.mute ? 'active' : ''}" title="Mute" onclick="toggleMute('${track.id}')">M</button>
+          <button class="track-btn ${track.solo ? 'active' : ''}" title="Solo" onclick="toggleSolo('${track.id}')">S</button>
+          <input type="range" class="track-volume" min="0" max="100" value="${Math.round(track.volume * 100)}"
+                 onchange="setTrackVolume('${track.id}', this.value)" title="Volume">
+        </div>
+      </div>
+    `;
+
+    let clipsHtml = '';
+    track.clips.forEach(clip => {
+      const left = clip.startTime * pixelsPerSecond;
+      const width = clip.duration * pixelsPerSecond || 100;
+      const clipName = clip.filePath.split(/[/\\]/).pop();
+
+      clipsHtml += `
+        <div class="clip" style="left:${left}px; width:${width}px; border-color:${track.color}; background:${track.color}22;"
+             data-clip-id="${clip.id}" data-track-id="${track.id}">
+          <span class="clip-label">${clipName}</span>
+          <canvas class="clip-waveform" width="${Math.max(width, 100)}" height="48"></canvas>
+        </div>
+      `;
+    });
+
+    timelineHtml += `<div class="timeline-track" data-id="${track.id}">${clipsHtml}</div>`;
+  });
+
+  if (tracks.length === 0) {
+    trackHtml = `
+      <div class="panel-placeholder" style="padding:20px; text-align:center; font-size:11px;">
+        Ses dosyası yükleyin veya<br>timeline'a sürükleyin
+      </div>
+    `;
+    timelineHtml = '';
+  }
+
+  container.innerHTML = trackHtml;
+  timeline.innerHTML = timelineHtml;
+
+  tracks.forEach(track => {
+    track.clips.forEach(clip => {
+      const audioBuffer = audioBuffers.get(clip.id);
+      if (audioBuffer) {
+        const canvas = document.querySelector(`[data-clip-id="${clip.id}"] .clip-waveform`);
+        if (canvas) {
+          drawWaveform(canvas, audioBuffer, track.color);
+        }
+      }
+    });
+  });
+}
+
+window.selectTrack = function(trackId) {
+  selectedTrackId = trackId;
+  renderTracks();
+};
+
+window.toggleMute = function(trackId) {
+  const track = projectState.get('tracks').find(t => t.id === trackId);
+  if (track) {
+    projectState.updateTrack(trackId, { mute: !track.mute });
+    renderTracks();
+  }
+};
+
+window.toggleSolo = function(trackId) {
+  const track = projectState.get('tracks').find(t => t.id === trackId);
+  if (track) {
+    projectState.updateTrack(trackId, { solo: !track.solo });
+    renderTracks();
+  }
+};
+
+window.setTrackVolume = function(trackId, value) {
+  const volume = parseInt(value) / 100;
+  projectState.updateTrack(trackId, { volume });
+
+  activeSources.forEach(({ gainNode, trackId: id }) => {
+    if (id === trackId) {
+      gainNode.gain.value = volume;
+    }
+  });
+};
+
+window.showTrackContextMenu = function(e, trackId) {
+  e.preventDefault();
+  selectedTrackId = trackId;
+
+  const menu = document.getElementById('contextMenu');
+  menu.style.display = 'block';
+  menu.style.left = e.clientX + 'px';
+  menu.style.top = e.clientY + 'px';
+};
+
+window.renameSelectedTrack = function() {
+  hideContextMenu();
+  const track = projectState.get('tracks').find(t => t.id === selectedTrackId);
+  if (!track) return;
+
+  const newName = prompt('Yeni track adı:', track.name);
+  if (newName && newName.trim()) {
+    projectState.updateTrack(selectedTrackId, { name: newName.trim() });
+    renderTracks();
+  }
+};
+
+window.duplicateSelectedTrack = function() {
+  hideContextMenu();
+  const track = projectState.get('tracks').find(t => t.id === selectedTrackId);
+  if (!track) return;
+
+  const newTrack = JSON.parse(JSON.stringify(track));
+  newTrack.id = 'track_' + Math.random().toString(36).substr(2, 9);
+  newTrack.name = track.name + ' (kopya)';
+  newTrack.clips = newTrack.clips.map(clip => {
+    const newClipId = 'clip_' + Math.random().toString(36).substr(2, 9);
+    const oldBuffer = audioBuffers.get(clip.id);
+    if (oldBuffer) audioBuffers.set(newClipId, oldBuffer);
+    return { ...clip, id: newClipId };
+  });
+
+  projectState.addTrack(newTrack);
+  renderTracks();
+};
+
+window.deleteSelectedTrack = function() {
+  hideContextMenu();
+  if (!selectedTrackId) return;
+
+  const track = projectState.get('tracks').find(t => t.id === selectedTrackId);
+  if (track) {
+    track.clips.forEach(clip => {
+      audioBuffers.delete(clip.id);
+    });
+  }
+
+  projectState.removeTrack(selectedTrackId);
+  selectedTrackId = null;
+  renderTracks();
+  updateProjectDuration();
+};
+
+function hideContextMenu() {
+  document.getElementById('contextMenu').style.display = 'none';
+}
+
+document.addEventListener('click', hideContextMenu);
+
+document.getElementById('projectName').addEventListener('input', function() {
+  projectState.set('name', this.value);
+});
+
+document.getElementById('bpmInput').addEventListener('change', function() {
+  projectState.set('bpm', parseInt(this.value) || 120);
+});
+
+projectState.subscribe((event) => {
+  console.log('Project state changed:', event);
+});
+
+const timelineContent = document.getElementById('timelineContent');
+const defaultBorder = timelineContent.style.border || 'none';
+
+window.addEventListener('dragover', e => {
+  e.preventDefault();
+  e.stopPropagation();
+});
+
+window.addEventListener('drop', e => {
+  e.preventDefault();
+  e.stopPropagation();
+});
+
+timelineContent.addEventListener('dragenter', e => {
+  e.preventDefault();
+  e.stopPropagation();
+  timelineContent.style.border = '1px solid #D4AF37';
+  timelineContent.classList.add('drag-over');
+});
+
+timelineContent.addEventListener('dragover', e => {
+  e.preventDefault();
+  e.stopPropagation();
+  e.dataTransfer.dropEffect = 'copy';
+});
+
+timelineContent.addEventListener('dragleave', e => {
+  e.preventDefault();
+  e.stopPropagation();
+  if (!timelineContent.contains(e.relatedTarget)) {
+    timelineContent.style.border = defaultBorder;
+    timelineContent.classList.remove('drag-over');
+  }
+});
+
+timelineContent.addEventListener('drop', async e => {
+  e.preventDefault();
+  e.stopPropagation();
+  timelineContent.style.border = defaultBorder;
+  timelineContent.classList.remove('drag-over');
+
+  const files = Array.from(e.dataTransfer.files)
+    .filter(f => f.name.match(/\.(mp3|wav|ogg|flac)$/i));
+
+  console.log('Drop:', files);
+
+  for (const file of files) {
+    const filePath = file.path || file.name;
+    console.log('Loading file:', filePath);
+    if (filePath && file.path) {
+      await loadAudioTrack(filePath);
+    }
+  }
+});
+
+timelineContent.addEventListener('click', e => {
+  if (e.target === timelineContent || e.target.classList.contains('timeline-grid')) {
+    const rect = timelineContent.getBoundingClientRect();
+    const x = e.clientX - rect.left + timelineContent.scrollLeft;
+
+    if (isPlaying) pausePlayback();
+    playheadPosition = Math.max(0, x);
+    document.getElementById('playhead').style.left = playheadPosition + 'px';
+
+    const seconds = playheadPosition / pixelsPerSecond;
+    const h = String(Math.floor(seconds / 3600)).padStart(2, '0');
+    const m = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
+    const s = String(Math.floor(seconds % 60)).padStart(2, '0');
+    document.getElementById('timeDisplay').textContent = `${h}:${m}:${s}`;
+  }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+
+  if (e.code === 'Space') {
+    e.preventDefault();
+    window.togglePlay();
+  } else if (e.code === 'Home' || (e.code === 'Enter' && e.shiftKey)) {
+    e.preventDefault();
+    window.skipToStart();
+  } else if (e.code === 'Delete' && selectedTrackId) {
+    window.deleteSelectedTrack();
+  }
+});
+
+renderTracks();
+</script>
+
+</body>
+</html>

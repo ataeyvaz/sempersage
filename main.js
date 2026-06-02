@@ -5,6 +5,7 @@ const { spawn } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const ffmpegPath = path.join(__dirname, 'bin', 'ffmpeg.exe');
+const { createDAWWindow, registerDAWHandlers } = require('./daw/daw-main');
 
 let win = null;
 let tray = null;
@@ -70,6 +71,11 @@ function updateTrayMenu(isRecording) {
 app.whenReady().then(() => {
   createWindow()
   createTray()
+  registerDAWHandlers(win, ffmpegPath)
+
+  ipcMain.handle('open-daw', () => {
+    createDAWWindow();
+  });
 
   ipcMain.handle('update-tray', (event, isRecording) => {
     isRecordingActive = isRecording;
@@ -132,6 +138,36 @@ app.whenReady().then(() => {
       proc.on('close', (code) => {
         try { fs.unlinkSync(webmPath); } catch (e) {}
         resolve({ success: code === 0, filePath: mp3Path });
+      });
+
+      proc.on('error', (err) => {
+        resolve({ success: false, error: err.message });
+      });
+    });
+  });
+
+  ipcMain.handle('get-desktop-path', () => {
+    return app.getPath('desktop');
+  });
+
+  ipcMain.handle('convert-to-mp4', async (event, webmPath, mp4Path) => {
+    return new Promise((resolve) => {
+      const proc = spawn(ffmpegPath, [
+        '-i', webmPath,
+        '-c:v', 'libx264',
+        '-preset', 'slow',
+        '-crf', '18',
+        '-c:a', 'aac',
+        '-b:a', '320k',
+        '-movflags', '+faststart',
+        '-y',
+        mp4Path
+      ]);
+
+      proc.stderr.on('data', d => console.log('FFmpeg MP4:', d.toString()));
+
+      proc.on('close', (code) => {
+        resolve({ success: code === 0, filePath: mp4Path });
       });
 
       proc.on('error', (err) => {
