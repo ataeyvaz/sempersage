@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Semper Sage · DAW Studio</title>
+<script src="../node_modules/tone/build/Tone.js"></script>
 <style>
 @font-face {
   font-family: 'Cormorant Garamond';
@@ -17,7 +18,7 @@
 }
 @font-face {
   font-family: 'Cormorant SC';
-  src: url('../src/fonts/CormorantSC-Light.ttf') format('truetype');
+  src: url('../src/fonts/CormorantGaramond-Light.ttf') format('truetype');
   font-weight: 300; font-style: normal;
 }
 
@@ -196,6 +197,7 @@ body {
   flex: 1;
   display: flex;
   overflow: hidden;
+  min-height: 0;
 }
 
 /* TRACK LIST (sol panel) */
@@ -241,6 +243,224 @@ body {
   color: var(--bg);
 }
 
+/* ADD TRACK MENU */
+.add-track-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 4px 0;
+  min-width: 140px;
+  z-index: 1000;
+  display: none;
+}
+
+.add-track-menu.visible {
+  display: block;
+}
+
+.add-track-menu-item {
+  padding: 8px 12px;
+  font-size: 12px;
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.1s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.add-track-menu-item:hover {
+  background: var(--bg-tertiary);
+  color: var(--gold);
+}
+
+/* INSTRUMENT PRESETS */
+.preset-bar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 12px;
+  background: var(--bg-tertiary);
+  border-radius: 4px;
+  margin-bottom: 12px;
+}
+
+.preset-btn {
+  padding: 6px 12px;
+  font-size: 11px;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  cursor: pointer;
+  border-radius: 3px;
+  transition: all 0.15s;
+}
+
+.preset-btn:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.preset-btn.active {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--bg);
+}
+
+/* KEYBOARD INDICATOR */
+.keyboard-indicator {
+  display: flex;
+  gap: 4px;
+  margin-top: 12px;
+  padding: 8px;
+  background: var(--bg);
+  border-radius: 4px;
+}
+
+.key {
+  width: 32px;
+  height: 48px;
+  background: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 0 0 4px 4px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 4px;
+  font-size: 10px;
+  color: var(--bg);
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+.key:hover {
+  background: var(--gold);
+}
+
+.key.active {
+  background: var(--gold);
+}
+
+.key.black {
+  width: 24px;
+  height: 32px;
+  background: var(--bg);
+  color: var(--text);
+  margin: 0 -12px;
+  z-index: 1;
+}
+
+.key.black:hover, .key.black.active {
+  background: #8B7355;
+}
+
+/* SAMPLE BROWSER */
+.sample-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+.sample-item:hover {
+  background: var(--bg-tertiary);
+}
+
+.sample-item .sample-name {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 11px;
+}
+
+.sample-item .sample-preview {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--gold);
+  font-size: 10px;
+  cursor: pointer;
+  border-radius: 2px;
+}
+
+.sample-item .sample-preview:hover {
+  background: var(--gold);
+  color: var(--bg);
+}
+
+/* LOOP INDICATOR */
+.clip-loop-indicator {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  font-size: 10px;
+  color: var(--gold);
+  z-index: 5;
+}
+
+/* CLIP CONTROLS IN BOTTOM PANEL */
+.clip-control-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.clip-control-row label {
+  font-size: 11px;
+  color: var(--text-secondary);
+  min-width: 80px;
+}
+
+.clip-control-row input[type="number"] {
+  width: 70px;
+  padding: 4px 6px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 3px;
+  font-size: 12px;
+}
+
+.clip-control-row input[type="range"] {
+  flex: 1;
+  max-width: 150px;
+  accent-color: var(--gold);
+}
+
+.loop-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.loop-toggle:hover {
+  border-color: var(--gold);
+}
+
+.loop-toggle.active {
+  background: rgba(212,175,55,0.2);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
 .tracks-container {
   flex: 1;
   overflow-y: auto;
@@ -254,6 +474,8 @@ body {
   border-bottom: 1px solid var(--border);
   cursor: pointer;
   transition: background 0.15s;
+  min-height: 40px;
+  box-sizing: border-box;
 }
 
 .track-item:hover {
@@ -327,21 +549,47 @@ body {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  min-width: 0;
 }
 
 .timeline-ruler {
-  height: 28px;
-  background: var(--bg-tertiary);
-  border-bottom: 1px solid var(--border);
-  position: relative;
+  height: 24px;
+  background: #0a0a0a;
+  border-bottom: 1px solid rgba(212,175,55,0.2);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  overflow: hidden;
   flex-shrink: 0;
+}
+
+.timeline-ruler canvas {
+  width: 100%;
+  height: 24px;
+  display: block;
+}
+
+.track-resize-handle {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  cursor: ns-resize;
+  background: transparent;
+  z-index: 5;
+}
+
+.track-resize-handle:hover {
+  background: rgba(212,175,55,0.3);
 }
 
 .timeline-content {
   flex: 1;
   background: var(--bg);
   position: relative;
-  overflow: auto;
+  overflow-x: auto;
+  overflow-y: auto;
 }
 
 .timeline-grid {
@@ -646,6 +894,12 @@ body {
       <span class="bpm-label">Süre</span>
       <span class="transport-display" id="durationDisplay" style="font-size:14px;">3:00</span>
     </div>
+    <div style="display:flex; align-items:center; gap:6px; margin-left:20px;">
+      <span style="font-size:10px; color:rgba(212,175,55,0.6);">🔍</span>
+      <input type="range" id="zoomSlider" min="5" max="400" value="100" step="5" style="width:80px;">
+      <span id="zoomLabel" style="font-size:10px; color:rgba(212,175,55,0.6); width:35px;">100%</span>
+      <button id="fitToWindow" onclick="fitAllToWindow()" style="font-size:10px; padding:2px 8px; background:transparent; border:1px solid rgba(212,175,55,0.4); color:#D4AF37; cursor:pointer; border-radius:3px; margin-left:4px;">⊡ Sığdır</button>
+    </div>
   </div>
 </div>
 
@@ -654,38 +908,46 @@ body {
 
   <!-- TRACK LIST (sol panel) -->
   <div class="track-list">
-    <div class="track-list-header">
+    <div class="track-list-header" style="position:relative;">
       <span class="track-list-title">TRACKS</span>
-      <button class="add-track-btn" onclick="addTrack()" title="Yeni Track">+</button>
+      <button class="add-track-btn" onclick="toggleAddTrackMenu(event)" title="Yeni Track">+</button>
+      <div class="add-track-menu" id="addTrackMenu">
+        <div class="add-track-menu-item" onclick="addAudioTrack()">🎵 Ses Dosyası</div>
+        <div class="add-track-menu-item" onclick="addSampleTrack()">📦 Sample Track</div>
+        <div class="add-track-menu-item" onclick="addInstrumentTrack('piano')">🎹 Piano</div>
+        <div class="add-track-menu-item" onclick="addInstrumentTrack('bass')">🎸 Bass</div>
+        <div class="add-track-menu-item" onclick="addInstrumentTrack('synth-pad')">🎛 Synth Pad</div>
+      </div>
     </div>
     <div class="tracks-container" id="tracksContainer">
       <!-- Track'ler buraya dinamik olarak eklenecek -->
-      <div class="track-item selected" data-id="1">
-        <div class="track-color" style="background:#D4AF37;"></div>
-        <div class="track-info">
-          <div class="track-name">Master</div>
-          <div class="track-type">Audio</div>
-        </div>
-        <div class="track-controls">
-          <button class="track-btn" title="Mute">M</button>
-          <button class="track-btn" title="Solo">S</button>
-        </div>
+    </div>
+    <!-- SAMPLE BROWSER -->
+    <div id="sampleBrowser" style="
+      border-top: 1px solid rgba(212,175,55,0.2);
+      padding: 8px;
+      max-height: 200px;
+      overflow-y: auto;
+    ">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <span style="font-size:11px; color:rgba(212,175,55,0.6); letter-spacing:1px;">SAMPLE KÜTÜPHANESİ</span>
+        <button onclick="selectSampleFolder()" style="font-size:10px; padding:2px 8px; background:transparent; border:1px solid var(--border); color:var(--text-secondary); cursor:pointer; border-radius:2px;">📁 Klasör</button>
+      </div>
+      <div id="sampleList" style="font-size:11px; color:var(--text-secondary);">
+        Klasör seçin...
       </div>
     </div>
   </div>
 
   <!-- TIMELINE (sağ, geniş) -->
   <div class="timeline-area">
-    <div class="timeline-ruler" id="timelineRuler"></div>
+    <div class="timeline-ruler" id="timelineRuler">
+      <canvas id="rulerCanvas"></canvas>
+    </div>
     <div class="timeline-content" id="timelineContent">
       <div class="timeline-grid"></div>
       <div class="timeline-tracks" id="timelineTracks">
         <!-- Timeline track'leri buraya eklenecek -->
-        <div class="timeline-track">
-          <div class="clip" style="left:50px; width:200px;">
-            <span class="clip-label">Audio Clip</span>
-          </div>
-        </div>
       </div>
       <div class="playhead" id="playhead" style="left:0;"></div>
     </div>
@@ -720,8 +982,27 @@ body {
   <div class="context-menu-item" onclick="duplicateSelectedClip()">📋 Kopyala</div>
   <div class="context-menu-item danger" onclick="deleteSelectedClip()">🗑️ Sil</div>
   <div class="context-menu-separator"></div>
+  <div class="context-menu-item" onclick="toggleClipLoop()">🔁 Loop Aç/Kapa</div>
   <div class="context-menu-item" onclick="resetClipFades()">↔️ Fade Sıfırla</div>
 </div>
+
+<!-- SAMPLE TRACK CONTEXT MENU -->
+<div class="context-menu" id="sampleTrackContextMenu">
+  <div class="context-menu-item" onclick="addClipToTrack()">➕ Ses Dosyası Ekle</div>
+  <div class="context-menu-item" onclick="renameSelectedTrack()">✏️ Yeniden Adlandır</div>
+  <div class="context-menu-item" onclick="duplicateSelectedTrack()">📋 Kopyala</div>
+  <div class="context-menu-item danger" onclick="deleteSelectedTrack()">🗑️ Sil</div>
+</div>
+
+<!-- SAMPLE BROWSER CONTEXT MENU -->
+<div class="context-menu" id="sampleBrowserContextMenu">
+  <div class="context-menu-item" onclick="previewContextSample()">▶ Önizle</div>
+  <div class="context-menu-item" onclick="addToSelectedTrackFromContext()">➕ Seçili Track'e Ekle</div>
+  <div class="context-menu-item" onclick="addToNewTrackFromContext()">➕ Yeni Track Oluştur ve Ekle</div>
+</div>
+
+<!-- STATUS MESSAGE -->
+<div id="dawStatusMessage" style="position:fixed;bottom:60px;left:50%;transform:translateX(-50%);background:rgba(212,175,55,0.9);color:#060606;padding:8px 16px;border-radius:4px;font-size:12px;font-weight:600;display:none;z-index:9999;"></div>
 
 <script type="module">
 import eventBus from './js/core/event-bus.js';
@@ -740,7 +1021,10 @@ let selectedTrackId = null;
 let audioContext = null;
 let activeSources = [];
 let playStartTime = 0;
-let pixelsPerSecond = 100;
+let zoom = 100;
+let scrollLeft = 0;
+let trackHeights = {};
+let pixelsPerSecond = 50;
 const audioBuffers = new Map();
 const waveformCache = new Map();
 
@@ -753,6 +1037,36 @@ let dragStartX = 0;
 let dragStartLeft = 0;
 let dragStartWidth = 0;
 let originalClipData = null;
+
+const instruments = new Map();
+let activeKeys = new Set();
+const keyToNote = {
+  'KeyA': 'C4', 'KeyW': 'C#4', 'KeyS': 'D4', 'KeyE': 'D#4',
+  'KeyD': 'E4', 'KeyF': 'F4', 'KeyT': 'F#4', 'KeyG': 'G4',
+  'KeyY': 'G#4', 'KeyH': 'A4', 'KeyU': 'A#4', 'KeyJ': 'B4',
+  'KeyK': 'C5', 'KeyO': 'C#5', 'KeyL': 'D5'
+};
+
+const instrumentPresets = {
+  'synth-pad': {
+    'Ambient': { oscillator: { type: 'sine' }, envelope: { attack: 0.8, decay: 0.3, sustain: 0.9, release: 2.0 } },
+    'Dark': { oscillator: { type: 'triangle' }, envelope: { attack: 1.2, decay: 0.5, sustain: 0.7, release: 3.0 } },
+    'Bright': { oscillator: { type: 'sawtooth' }, envelope: { attack: 0.5, decay: 0.2, sustain: 0.8, release: 1.5 } },
+    'Warm': { oscillator: { type: 'sine' }, envelope: { attack: 0.6, decay: 0.4, sustain: 0.85, release: 2.5 } }
+  },
+  'piano': {
+    'Classic': { oscillator: { type: 'triangle' }, envelope: { attack: 0.02, decay: 0.5, sustain: 0.3, release: 1.2 } },
+    'Soft': { oscillator: { type: 'sine' }, envelope: { attack: 0.05, decay: 0.6, sustain: 0.2, release: 1.5 } },
+    'Bright': { oscillator: { type: 'square' }, envelope: { attack: 0.01, decay: 0.3, sustain: 0.4, release: 0.8 } },
+    'Lo-Fi': { oscillator: { type: 'triangle' }, envelope: { attack: 0.08, decay: 0.8, sustain: 0.15, release: 2.0 } }
+  },
+  'bass': {
+    'Deep': { oscillator: { type: 'sine' }, envelope: { attack: 0.05, decay: 0.3, sustain: 0.9, release: 0.3 } },
+    'Punchy': { oscillator: { type: 'square' }, envelope: { attack: 0.01, decay: 0.1, sustain: 0.6, release: 0.2 } },
+    'Warm': { oscillator: { type: 'triangle' }, envelope: { attack: 0.08, decay: 0.4, sustain: 0.7, release: 0.5 } },
+    'Synth': { oscillator: { type: 'sawtooth' }, envelope: { attack: 0.02, decay: 0.2, sustain: 0.8, release: 0.4 } }
+  }
+};
 
 window.togglePlay = function() {
   if (isPlaying) {
@@ -777,6 +1091,7 @@ function startPlayback() {
 
   tracks.forEach(track => {
     if (track.mute) return;
+    if (track.type !== 'audio' && track.type !== 'sample') return;
 
     const hasSolo = tracks.some(t => t.solo);
     if (hasSolo && !track.solo) return;
@@ -786,10 +1101,16 @@ function startPlayback() {
       if (!audioBuffer) return;
 
       const clipEnd = clip.startTime + clip.duration;
-      if (currentTime >= clipEnd) return;
+      if (currentTime >= clipEnd && !clip.loopEnabled) return;
 
       const source = audioContext.createBufferSource();
       source.buffer = audioBuffer;
+
+      source.loop = clip.loopEnabled || false;
+      if (clip.loopEnabled) {
+        source.loopStart = clip.offset;
+        source.loopEnd = clip.offset + clip.duration;
+      }
 
       const gainNode = audioContext.createGain();
       const baseGain = track.volume * clip.gain;
@@ -807,9 +1128,9 @@ function startPlayback() {
         offset = clip.offset;
       }
 
-      const duration = clip.duration - offset + clip.offset;
+      const playDuration = clip.loopEnabled ? undefined : (clip.duration - Math.max(0, currentTime - clip.startTime));
       const clipPlayStart = audioContext.currentTime + delay;
-      const clipPlayEnd = clipPlayStart + duration;
+      const clipPlayEnd = clipPlayStart + (playDuration || clip.duration);
 
       if (clip.fadeIn > 0) {
         const fadeInEnd = clip.startTime + clip.fadeIn;
@@ -835,7 +1156,9 @@ function startPlayback() {
         }
       }
 
-      source.start(clipPlayStart, offset, duration);
+      if (playDuration === undefined || playDuration > 0) {
+        source.start(clipPlayStart, offset, playDuration);
+      }
 
       activeSources.push({ source, gainNode, trackId: track.id });
     });
@@ -899,21 +1222,193 @@ window.toggleRecord = function() {
 };
 
 window.addTrack = function() {
+  toggleAddTrackMenu();
+};
+
+window.toggleAddTrackMenu = function(e) {
+  if (e) e.stopPropagation();
+  const menu = document.getElementById('addTrackMenu');
+  menu.classList.toggle('visible');
+};
+
+window.addAudioTrack = function() {
+  hideAddTrackMenu();
+  window.loadAudio();
+};
+
+window.addSampleTrack = function() {
+  hideAddTrackMenu();
+
   const colorIndex = projectState.get('tracks').length % TRACK_COLORS.length;
   const track = {
     id: 'track_' + Math.random().toString(36).substr(2, 9),
-    name: 'Track ' + (projectState.get('tracks').length + 1),
-    type: 'audio',
+    name: 'Sample Track ' + (projectState.get('tracks').filter(t => t.type === 'sample').length + 1),
+    type: 'sample',
     color: TRACK_COLORS[colorIndex],
     volume: 1,
     pan: 0,
     mute: false,
     solo: false,
-    clips: []
+    clips: [],
+    icon: '📦'
   };
+
   projectState.addTrack(track);
   renderTracks();
 };
+
+window.addInstrumentTrack = function(instrumentType) {
+  hideAddTrackMenu();
+
+  const colorIndex = projectState.get('tracks').length % TRACK_COLORS.length;
+  const typeNames = { 'piano': 'Piano', 'bass': 'Bass', 'synth-pad': 'Synth Pad' };
+  const icons = { 'piano': '🎹', 'bass': '🎸', 'synth-pad': '🎛' };
+
+  const track = {
+    id: 'track_' + Math.random().toString(36).substr(2, 9),
+    name: typeNames[instrumentType] || 'Instrument',
+    type: instrumentType,
+    color: TRACK_COLORS[colorIndex],
+    volume: 1,
+    pan: 0,
+    mute: false,
+    solo: false,
+    clips: [],
+    icon: icons[instrumentType],
+    preset: Object.keys(instrumentPresets[instrumentType])[0]
+  };
+
+  createInstrument(track.id, instrumentType);
+
+  projectState.addTrack(track);
+  renderTracks();
+};
+
+const instrumentLoadStatus = new Map();
+
+const samplesBase = 'file:///' + window.location.pathname
+  .replace('/daw/daw.html', '')
+  .replace(/\\/g, '/')
+  .replace(/^\//, '') + '/daw/assets/samples/';
+console.log('Samples path:', samplesBase);
+
+function createInstrument(trackId, instrumentType) {
+  if (typeof Tone === 'undefined') {
+    console.error('Tone.js yüklenmedi');
+    return;
+  }
+
+  let instrument;
+  let effects = [];
+
+  instrumentLoadStatus.set(trackId, 'loading');
+  updateInstrumentStatus(trackId, 'loading');
+
+  switch (instrumentType) {
+    case 'synth-pad':
+      instrument = new Tone.Sampler({
+        urls: {
+          "C3": "C3.mp3",
+          "G3": "G3.mp3",
+          "C4": "C4.mp3"
+        },
+        baseUrl: samplesBase + "pad/",
+        release: 3,
+        onload: () => {
+          console.log("Pad yüklendi");
+          instrumentLoadStatus.set(trackId, 'ready');
+          updateInstrumentStatus(trackId, 'ready');
+        }
+      });
+      const padReverb = new Tone.Reverb({ decay: 6, wet: 0.7 }).toDestination();
+      effects.push(padReverb);
+      instrument.connect(padReverb);
+      break;
+
+    case 'piano':
+      instrument = new Tone.Sampler({
+        urls: {
+          "A2": "A2.mp3",
+          "C3": "C3.mp3",
+          "A3": "A3.mp3",
+          "C4": "C4.mp3",
+          "D#4": "Ds4.mp3",
+          "F#4": "Fs4.mp3",
+          "A4": "A4.mp3",
+          "C5": "C5.mp3"
+        },
+        baseUrl: samplesBase + "piano/",
+        onload: () => {
+          console.log("Piano yüklendi");
+          instrumentLoadStatus.set(trackId, 'ready');
+          updateInstrumentStatus(trackId, 'ready');
+        }
+      }).toDestination();
+      break;
+
+    case 'bass':
+      instrument = new Tone.Sampler({
+        urls: {
+          "E1": "E1.mp3",
+          "A1": "A1.mp3",
+          "D2": "D2.mp3",
+          "G2": "G2.mp3",
+          "C3": "C3.mp3"
+        },
+        baseUrl: samplesBase + "bass/",
+        onload: () => {
+          console.log("Bass yüklendi");
+          instrumentLoadStatus.set(trackId, 'ready');
+          updateInstrumentStatus(trackId, 'ready');
+        }
+      }).toDestination();
+      break;
+  }
+
+  instruments.set(trackId, { instrument, effects, type: instrumentType });
+}
+
+function updateInstrumentStatus(trackId, status) {
+  const track = projectState.get('tracks').find(t => t.id === trackId);
+  if (!track) return;
+
+  const statusEl = document.querySelector(`[data-track-status="${trackId}"]`);
+  if (statusEl) {
+    if (status === 'loading') {
+      statusEl.textContent = '⏳';
+      statusEl.title = 'Yükleniyor...';
+    } else if (status === 'ready') {
+      statusEl.textContent = '✓';
+      statusEl.title = 'Hazır';
+      statusEl.style.color = '#27AE60';
+    }
+  }
+
+  if (selectedTrackId === trackId) {
+    renderInstrumentControls();
+  }
+}
+
+function applyPreset(trackId, presetName) {
+  const instData = instruments.get(trackId);
+  if (!instData) return;
+
+  const track = projectState.get('tracks').find(t => t.id === trackId);
+  if (!track) return;
+
+  track.preset = presetName;
+  projectState.updateTrack(trackId, { preset: presetName });
+}
+
+function hideAddTrackMenu() {
+  document.getElementById('addTrackMenu').classList.remove('visible');
+}
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.track-list-header')) {
+    hideAddTrackMenu();
+  }
+});
 
 window.loadAudio = async function() {
   if (window.dawBridge) {
@@ -945,6 +1440,7 @@ async function loadAudioTrack(filePath) {
       startTime: 0,
       offset: 0,
       duration: 0,
+      loopEnabled: false,
       fadeIn: 0,
       fadeOut: 0,
       gain: 1
@@ -955,6 +1451,8 @@ async function loadAudioTrack(filePath) {
   renderTracks();
 
   await decodeAndDrawWaveform(track.id, track.clips[0]);
+
+  setTimeout(() => window.fitAllToWindow(), 100);
 }
 
 async function decodeAndDrawWaveform(trackId, clip) {
@@ -1061,7 +1559,9 @@ window.switchBottomTab = function(tab, btn) {
   const content = document.getElementById('bottomContent');
 
   if (tab === 'clip' && selectedClipId) {
-    renderClipFadeControls();
+    renderClipControls();
+  } else if (tab === 'instrument' && selectedTrackId) {
+    renderInstrumentControls();
   } else {
     const labels = {
       piano: 'Piano Roll — Track seçin veya MIDI ekleyin',
@@ -1072,7 +1572,118 @@ window.switchBottomTab = function(tab, btn) {
   }
 };
 
+function renderInstrumentControls() {
+  if (!selectedTrackId) return;
+
+  const track = projectState.get('tracks').find(t => t.id === selectedTrackId);
+  if (!track || track.type === 'audio') return;
+
+  const instData = instruments.get(selectedTrackId);
+  if (!instData) return;
+
+  const presets = instrumentPresets[track.type];
+  const presetNames = Object.keys(presets || {});
+
+  const loadStatus = instrumentLoadStatus.get(selectedTrackId);
+  const statusText = loadStatus === 'loading' ? '⏳ Sample\'lar yükleniyor...' :
+                     loadStatus === 'ready' ? '✓ Hazır - Klavye ile çalabilirsiniz' :
+                     '⏳ Yükleniyor...';
+  const statusColor = loadStatus === 'ready' ? '#27AE60' : 'var(--text-secondary)';
+
+  const content = document.getElementById('bottomContent');
+  content.innerHTML = `
+    <div style="padding:8px;">
+      <div style="font-size:12px; color:${statusColor}; margin-bottom:10px; padding:6px 10px; background:var(--bg); border-radius:4px;">
+        ${statusText}
+      </div>
+      <div class="preset-bar">
+        <span style="font-size:12px; color:var(--text-secondary); margin-right:8px;">Preset:</span>
+        ${presetNames.map(name => `
+          <button class="preset-btn ${track.preset === name ? 'active' : ''}"
+                  onclick="window.selectPreset('${selectedTrackId}', '${name}')">${name}</button>
+        `).join('')}
+      </div>
+      <div style="font-size:11px; color:var(--text-secondary); margin-bottom:8px;">
+        🎹 Klavye ile çal: A S D F G H J K L (C4 - D5)
+      </div>
+      <div class="keyboard-indicator">
+        <div class="key" data-note="C4">A<br>C4</div>
+        <div class="key black" data-note="C#4">W</div>
+        <div class="key" data-note="D4">S<br>D4</div>
+        <div class="key black" data-note="D#4">E</div>
+        <div class="key" data-note="E4">D<br>E4</div>
+        <div class="key" data-note="F4">F<br>F4</div>
+        <div class="key black" data-note="F#4">T</div>
+        <div class="key" data-note="G4">G<br>G4</div>
+        <div class="key black" data-note="G#4">Y</div>
+        <div class="key" data-note="A4">H<br>A4</div>
+        <div class="key black" data-note="A#4">U</div>
+        <div class="key" data-note="B4">J<br>B4</div>
+        <div class="key" data-note="C5">K<br>C5</div>
+      </div>
+    </div>
+  `;
+
+  content.querySelectorAll('.key').forEach(key => {
+    key.addEventListener('mousedown', () => {
+      const note = key.dataset.note;
+      playNote(selectedTrackId, note);
+      key.classList.add('active');
+    });
+    key.addEventListener('mouseup', () => {
+      const note = key.dataset.note;
+      releaseNote(selectedTrackId, note);
+      key.classList.remove('active');
+    });
+    key.addEventListener('mouseleave', () => {
+      const note = key.dataset.note;
+      releaseNote(selectedTrackId, note);
+      key.classList.remove('active');
+    });
+  });
+}
+
+window.selectPreset = function(trackId, presetName) {
+  applyPreset(trackId, presetName);
+  renderInstrumentControls();
+};
+
+function playNote(trackId, note) {
+  const instData = instruments.get(trackId);
+  if (!instData || !instData.instrument) return;
+
+  const track = projectState.get('tracks').find(t => t.id === trackId);
+  if (track && track.mute) return;
+
+  if (typeof Tone !== 'undefined' && Tone.context.state !== 'running') {
+    Tone.start();
+  }
+
+  try {
+    if (instData.instrument.triggerAttack) {
+      instData.instrument.triggerAttack(note);
+    }
+  } catch(e) {
+    console.error('Note play error:', e);
+  }
+}
+
+function releaseNote(trackId, note) {
+  const instData = instruments.get(trackId);
+  if (!instData || !instData.instrument) return;
+
+  try {
+    if (instData.instrument.triggerRelease) {
+      instData.instrument.triggerRelease(note);
+    }
+  } catch(e) {}
+}
+
 function renderClipFadeControls() {
+  renderClipControls();
+}
+
+function renderClipControls() {
   if (!selectedClipId || !selectedClipTrackId) return;
 
   const track = projectState.get('tracks').find(t => t.id === selectedClipTrackId);
@@ -1080,27 +1691,83 @@ function renderClipFadeControls() {
   const clip = track.clips.find(c => c.id === selectedClipId);
   if (!clip) return;
 
+  const clipName = clip.filePath ? clip.filePath.split(/[/\\]/).pop() : 'Clip';
+  const fadeIn = clip.fadeIn || 0;
+  const fadeOut = clip.fadeOut || 0;
+  const gain = clip.gain || 1;
+
   const content = document.getElementById('bottomContent');
   content.innerHTML = `
-    <div class="fade-controls">
-      <div class="fade-control">
+    <div style="padding:8px;">
+      <div style="font-size:12px; color:var(--gold); margin-bottom:10px;">
+        🎚 ${clipName}
+      </div>
+      <div class="clip-control-row">
+        <label>Başlangıç:</label>
+        <input type="number" id="clipStartInput" value="${clip.startTime.toFixed(2)}" step="0.1" min="0"
+               onchange="setClipStartTime(this.value)">
+        <span style="font-size:11px; color:var(--text-secondary);">sn</span>
+      </div>
+      <div class="clip-control-row">
+        <label>Süre:</label>
+        <span style="font-size:12px; color:var(--text);">${clip.duration.toFixed(2)} sn</span>
+      </div>
+      <div class="clip-control-row">
+        <label>Loop:</label>
+        <div class="loop-toggle ${clip.loopEnabled ? 'active' : ''}" onclick="toggleClipLoop()">
+          🔁 ${clip.loopEnabled ? 'Açık' : 'Kapalı'}
+        </div>
+      </div>
+      <div class="clip-control-row">
         <label>Fade In:</label>
-        <input type="range" min="0" max="100" value="${clip.fadeIn * 10}"
-               onchange="setClipFadeIn(${clip.fadeIn}, this.value)">
-        <span class="fade-value">${clip.fadeIn.toFixed(1)}s</span>
+        <input type="range" min="0" max="100" value="${fadeIn * 10}"
+               onchange="setClipFadeIn(${fadeIn}, this.value)">
+        <span style="font-size:11px; color:var(--text-secondary);">${fadeIn.toFixed(1)}s</span>
       </div>
-      <div class="fade-control">
+      <div class="clip-control-row">
         <label>Fade Out:</label>
-        <input type="range" min="0" max="100" value="${clip.fadeOut * 10}"
-               onchange="setClipFadeOut(${clip.fadeOut}, this.value)">
-        <span class="fade-value">${clip.fadeOut.toFixed(1)}s</span>
+        <input type="range" min="0" max="100" value="${fadeOut * 10}"
+               onchange="setClipFadeOut(${fadeOut}, this.value)">
+        <span style="font-size:11px; color:var(--text-secondary);">${fadeOut.toFixed(1)}s</span>
       </div>
-      <div style="margin-left:auto; font-size:11px; color:var(--text-secondary);">
-        Klip: ${clip.filePath.split(/[/\\]/).pop()} · Süre: ${clip.duration.toFixed(1)}s
+      <div class="clip-control-row">
+        <label>Gain:</label>
+        <input type="range" min="0" max="200" value="${gain * 100}"
+               onchange="setClipGain(this.value)">
+        <span style="font-size:11px; color:var(--text-secondary);">${(gain * 100).toFixed(0)}%</span>
       </div>
     </div>
   `;
 }
+
+window.setClipStartTime = function(value) {
+  if (!selectedClipId || !selectedClipTrackId) return;
+  const startTime = Math.max(0, parseFloat(value) || 0);
+
+  const track = projectState.get('tracks').find(t => t.id === selectedClipTrackId);
+  if (!track) return;
+  const clip = track.clips.find(c => c.id === selectedClipId);
+  if (!clip) return;
+
+  clip.startTime = startTime;
+  projectState.updateTrack(selectedClipTrackId, { clips: track.clips });
+  updateProjectDuration();
+  renderTracks();
+};
+
+window.setClipGain = function(value) {
+  if (!selectedClipId || !selectedClipTrackId) return;
+  const gain = parseInt(value) / 100;
+
+  const track = projectState.get('tracks').find(t => t.id === selectedClipTrackId);
+  if (!track) return;
+  const clip = track.clips.find(c => c.id === selectedClipId);
+  if (!clip) return;
+
+  clip.gain = gain;
+  projectState.updateTrack(selectedClipTrackId, { clips: track.clips });
+  renderClipControls();
+};
 
 window.setClipFadeIn = function(oldVal, value) {
   if (!selectedClipId || !selectedClipTrackId) return;
@@ -1114,7 +1781,7 @@ window.setClipFadeIn = function(oldVal, value) {
   clip.fadeIn = fadeIn;
   projectState.updateTrack(selectedClipTrackId, { clips: track.clips });
   renderTracks();
-  renderClipFadeControls();
+  renderClipControls();
 };
 
 window.setClipFadeOut = function(oldVal, value) {
@@ -1129,7 +1796,7 @@ window.setClipFadeOut = function(oldVal, value) {
   clip.fadeOut = fadeOut;
   projectState.updateTrack(selectedClipTrackId, { clips: track.clips });
   renderTracks();
-  renderClipFadeControls();
+  renderClipControls();
 };
 
 function animate() {
@@ -1155,6 +1822,52 @@ function animate() {
   animationId = requestAnimationFrame(animate);
 }
 
+function drawRuler() {
+  const canvas = document.getElementById('rulerCanvas');
+  if (!canvas) return;
+
+  const ctx = canvas.getContext('2d');
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = rect.width;
+  canvas.height = 24;
+
+  ctx.fillStyle = '#0a0a0a';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.font = '10px Segoe UI';
+  ctx.textAlign = 'center';
+
+  const pps = pixelsPerSecond;
+  const totalSeconds = Math.ceil((canvas.width + scrollLeft) / pps) + 60;
+
+  let labelInterval;
+  if (zoom <= 25) labelInterval = 60;
+  else if (zoom <= 50) labelInterval = 30;
+  else if (zoom <= 100) labelInterval = 10;
+  else if (zoom <= 200) labelInterval = 5;
+  else labelInterval = 1;
+
+  const tickInterval = Math.max(1, Math.floor(labelInterval / 5));
+
+  for (let s = 0; s <= totalSeconds; s++) {
+    const x = s * pps - scrollLeft;
+    if (x < -50 || x > canvas.width + 50) continue;
+
+    if (s % labelInterval === 0) {
+      ctx.fillStyle = 'rgba(212,175,55,0.8)';
+      ctx.fillRect(x, 16, 1, 8);
+
+      const mins = Math.floor(s / 60);
+      const secs = s % 60;
+      const label = mins > 0 ? mins + ':' + String(secs).padStart(2, '0') : s + 's';
+      ctx.fillText(label, x, 11);
+    } else if (s % tickInterval === 0) {
+      ctx.fillStyle = 'rgba(212,175,55,0.3)';
+      ctx.fillRect(x, 20, 1, 4);
+    }
+  }
+}
+
 function renderTracks() {
   const tracks = projectState.get('tracks');
   const container = document.getElementById('tracksContainer');
@@ -1166,14 +1879,31 @@ function renderTracks() {
   tracks.forEach((track, index) => {
     const isSelected = track.id === selectedTrackId;
 
+    const trackIcon = track.icon || (track.type === 'audio' ? '🎵' : track.type === 'sample' ? '📦' : '🎹');
+    const trackTypeLabel = track.type === 'audio' ? 'Audio' :
+                           track.type === 'sample' ? 'Sample' :
+                           track.type === 'piano' ? 'Piano' :
+                           track.type === 'bass' ? 'Bass' :
+                           track.type === 'synth-pad' ? 'Synth Pad' : track.type;
+
+    const loadStatus = instrumentLoadStatus.get(track.id);
+    const statusIcon = (track.type === 'audio' || track.type === 'sample') ? '' :
+                       loadStatus === 'loading' ? '<span data-track-status="' + track.id + '" title="Yükleniyor..." style="font-size:10px;">⏳</span>' :
+                       loadStatus === 'ready' ? '<span data-track-status="' + track.id + '" title="Hazır" style="font-size:10px;color:#27AE60;">✓</span>' :
+                       '<span data-track-status="' + track.id + '" style="font-size:10px;">⏳</span>';
+
+    const contextMenuFunc = track.type === 'sample' ? 'showSampleTrackContextMenu' : 'showTrackContextMenu';
+    const trackHeight = trackHeights[track.id] || 80;
+
     trackHtml += `
       <div class="track-item ${isSelected ? 'selected' : ''}" data-id="${track.id}"
+           style="height:${trackHeight}px;"
            onclick="selectTrack('${track.id}')"
-           oncontextmenu="showTrackContextMenu(event, '${track.id}')">
+           oncontextmenu="${contextMenuFunc}(event, '${track.id}')">
         <div class="track-color" style="background:${track.color};"></div>
         <div class="track-info">
-          <div class="track-name">${track.name}</div>
-          <div class="track-type">${track.type}</div>
+          <div class="track-name">${trackIcon} ${track.name} ${statusIcon}</div>
+          <div class="track-type">${trackTypeLabel}</div>
         </div>
         <div class="track-controls" onclick="event.stopPropagation()">
           <button class="track-btn ${track.mute ? 'active' : ''}" title="Mute" onclick="toggleMute('${track.id}')">M</button>
@@ -1185,31 +1915,54 @@ function renderTracks() {
     `;
 
     let clipsHtml = '';
-    track.clips.forEach(clip => {
-      const left = clip.startTime * pixelsPerSecond;
-      const width = clip.duration * pixelsPerSecond || 100;
-      const clipName = clip.filePath.split(/[/\\]/).pop();
-      const isClipSelected = clip.id === selectedClipId;
-      const fadeInWidth = clip.fadeIn * pixelsPerSecond;
-      const fadeOutWidth = clip.fadeOut * pixelsPerSecond;
+    if (track.type === 'audio' || track.type === 'sample') {
+      track.clips.forEach(clip => {
+        const left = clip.startTime * pixelsPerSecond;
+        const width = clip.duration * pixelsPerSecond || 100;
+        const clipName = clip.filePath ? clip.filePath.split(/[/\\]/).pop() : 'Clip';
+        const isClipSelected = clip.id === selectedClipId;
+        const fadeInWidth = (clip.fadeIn || 0) * pixelsPerSecond;
+        const fadeOutWidth = (clip.fadeOut || 0) * pixelsPerSecond;
+        const loopIndicator = clip.loopEnabled ? '<span class="clip-loop-indicator">🔁</span>' : '';
 
-      clipsHtml += `
-        <div class="clip ${isClipSelected ? 'selected' : ''}"
-             style="left:${left}px; width:${width}px; border-color:${track.color}; background:${track.color}22;"
-             data-clip-id="${clip.id}" data-track-id="${track.id}"
-             onmousedown="startClipDrag(event, '${clip.id}', '${track.id}')"
-             oncontextmenu="showClipContextMenu(event, '${clip.id}', '${track.id}')">
-          <div class="clip-trim-left" onmousedown="startTrim(event, '${clip.id}', '${track.id}', 'left')"></div>
-          <div class="clip-trim-right" onmousedown="startTrim(event, '${clip.id}', '${track.id}', 'right')"></div>
-          ${fadeInWidth > 0 ? `<div class="clip-fade-in" style="width:${fadeInWidth}px;"></div>` : ''}
-          ${fadeOutWidth > 0 ? `<div class="clip-fade-out" style="width:${fadeOutWidth}px;"></div>` : ''}
-          <span class="clip-label">${clipName}</span>
-          <canvas class="clip-waveform" width="${Math.max(width, 100)}" height="48"></canvas>
+        clipsHtml += `
+          <div class="clip ${isClipSelected ? 'selected' : ''}"
+               style="left:${left}px; width:${width}px; border-color:${track.color}; background:${track.color}22;"
+               data-clip-id="${clip.id}" data-track-id="${track.id}"
+               onmousedown="startClipDrag(event, '${clip.id}', '${track.id}')"
+               oncontextmenu="showClipContextMenu(event, '${clip.id}', '${track.id}')">
+            <div class="clip-trim-left" onmousedown="startTrim(event, '${clip.id}', '${track.id}', 'left')"></div>
+            <div class="clip-trim-right" onmousedown="startTrim(event, '${clip.id}', '${track.id}', 'right')"></div>
+            ${fadeInWidth > 0 ? `<div class="clip-fade-in" style="width:${fadeInWidth}px;"></div>` : ''}
+            ${fadeOutWidth > 0 ? `<div class="clip-fade-out" style="width:${fadeOutWidth}px;"></div>` : ''}
+            ${loopIndicator}
+            <span class="clip-label">${clipName}</span>
+            <canvas class="clip-waveform" width="${Math.max(width, 100)}" height="48"></canvas>
+          </div>
+        `;
+      });
+
+      if (track.type === 'sample' && track.clips.length === 0) {
+        clipsHtml = `
+          <div style="display:flex; align-items:center; justify-content:center; height:100%;
+                      font-size:11px; color:var(--text-secondary); opacity:0.5;">
+            📦 Ses dosyası sürükleyin veya sağ tık → Ekle
+          </div>
+        `;
+      }
+    } else {
+      clipsHtml = `
+        <div style="display:flex; align-items:center; justify-content:center; height:100%;
+                    font-size:11px; color:var(--text-secondary); opacity:0.5;">
+          ${track.icon || '🎹'} MIDI notaları için Piano Roll kullanın
         </div>
       `;
-    });
+    }
 
-    timelineHtml += `<div class="timeline-track" data-id="${track.id}">${clipsHtml}</div>`;
+    timelineHtml += `<div class="timeline-track" data-id="${track.id}" style="height:${trackHeight}px;">
+      ${clipsHtml}
+      <div class="track-resize-handle" onmousedown="startTrackResize(event, '${track.id}')"></div>
+    </div>`;
   });
 
   if (tracks.length === 0) {
@@ -1223,6 +1976,12 @@ function renderTracks() {
 
   container.innerHTML = trackHtml;
   timeline.innerHTML = timelineHtml;
+
+  const grid = document.querySelector('.timeline-grid');
+  if (grid) {
+    const gridSize = pixelsPerSecond * 2;
+    grid.style.backgroundSize = `${gridSize}px 80px`;
+  }
 
   tracks.forEach(track => {
     track.clips.forEach(clip => {
@@ -1240,6 +1999,23 @@ function renderTracks() {
 window.selectTrack = function(trackId) {
   selectedTrackId = trackId;
   renderTracks();
+
+  const track = projectState.get('tracks').find(t => t.id === trackId);
+  if (track && track.type !== 'audio') {
+    const tabsDiv = document.querySelector('.bottom-tabs');
+    let instTab = tabsDiv.querySelector('[data-tab="instrument"]');
+    if (!instTab) {
+      instTab = document.createElement('button');
+      instTab.className = 'bottom-tab';
+      instTab.dataset.tab = 'instrument';
+      instTab.textContent = '🎹 Enstrüman';
+      instTab.onclick = function() { window.switchBottomTab('instrument', this); };
+      tabsDiv.appendChild(instTab);
+    }
+    document.querySelectorAll('.bottom-tab').forEach(t => t.classList.remove('active'));
+    instTab.classList.add('active');
+    renderInstrumentControls();
+  }
 };
 
 window.toggleMute = function(trackId) {
@@ -1278,6 +2054,63 @@ window.showTrackContextMenu = function(e, trackId) {
   menu.style.left = e.clientX + 'px';
   menu.style.top = e.clientY + 'px';
 };
+
+window.showSampleTrackContextMenu = function(e, trackId) {
+  e.preventDefault();
+  selectedTrackId = trackId;
+
+  const menu = document.getElementById('sampleTrackContextMenu');
+  menu.style.display = 'block';
+  menu.style.left = e.clientX + 'px';
+  menu.style.top = e.clientY + 'px';
+};
+
+window.addClipToTrack = async function() {
+  hideContextMenu();
+  if (!selectedTrackId) return;
+
+  const track = projectState.get('tracks').find(t => t.id === selectedTrackId);
+  if (!track || (track.type !== 'sample' && track.type !== 'audio')) return;
+
+  if (window.dawBridge) {
+    const files = await window.dawBridge.loadAudioFile();
+    if (files && files.length > 0) {
+      for (const filePath of files) {
+        await addClipToExistingTrack(selectedTrackId, filePath);
+      }
+    }
+  }
+};
+
+async function addClipToExistingTrack(trackId, filePath) {
+  const track = projectState.get('tracks').find(t => t.id === trackId);
+  if (!track) return;
+
+  const lastClipEnd = track.clips.reduce((max, clip) => {
+    return Math.max(max, clip.startTime + clip.duration);
+  }, 0);
+
+  const clipId = 'clip_' + Math.random().toString(36).substr(2, 9);
+  const newClip = {
+    id: clipId,
+    filePath: filePath,
+    startTime: lastClipEnd,
+    offset: 0,
+    duration: 0,
+    loopEnabled: false,
+    fadeIn: 0,
+    fadeOut: 0,
+    gain: 1
+  };
+
+  track.clips.push(newClip);
+  projectState.updateTrack(trackId, { clips: track.clips });
+  renderTracks();
+
+  await decodeAndDrawWaveform(trackId, newClip);
+
+  setTimeout(() => window.fitAllToWindow(), 100);
+}
 
 window.renameSelectedTrack = function() {
   hideContextMenu();
@@ -1330,7 +2163,24 @@ window.deleteSelectedTrack = function() {
 function hideContextMenu() {
   document.getElementById('contextMenu').style.display = 'none';
   document.getElementById('clipContextMenu').style.display = 'none';
+  const sampleMenu = document.getElementById('sampleTrackContextMenu');
+  if (sampleMenu) sampleMenu.style.display = 'none';
 }
+
+window.toggleClipLoop = function() {
+  hideContextMenu();
+  if (!selectedClipId || !selectedClipTrackId) return;
+
+  const track = projectState.get('tracks').find(t => t.id === selectedClipTrackId);
+  if (!track) return;
+  const clip = track.clips.find(c => c.id === selectedClipId);
+  if (!clip) return;
+
+  clip.loopEnabled = !clip.loopEnabled;
+  projectState.updateTrack(selectedClipTrackId, { clips: track.clips });
+  renderTracks();
+  renderClipControls();
+};
 
 document.addEventListener('click', hideContextMenu);
 
@@ -1467,6 +2317,21 @@ document.addEventListener('mousemove', e => {
   }
 });
 
+let isResizingTrack = false;
+let resizingTrackId = null;
+let resizeStartY = 0;
+let resizeStartHeight = 0;
+
+window.startTrackResize = function(e, trackId) {
+  e.preventDefault();
+  e.stopPropagation();
+  isResizingTrack = true;
+  resizingTrackId = trackId;
+  resizeStartY = e.clientY;
+  resizeStartHeight = trackHeights[trackId] || 80;
+  document.body.style.cursor = 'ns-resize';
+};
+
 document.addEventListener('mouseup', e => {
   if (isDraggingClip) {
     isDraggingClip = false;
@@ -1481,6 +2346,27 @@ document.addEventListener('mouseup', e => {
     trimSide = null;
     updateProjectDuration();
     renderTracks();
+  }
+
+  if (isResizingTrack) {
+    isResizingTrack = false;
+    resizingTrackId = null;
+    document.body.style.cursor = '';
+    renderTracks();
+  }
+});
+
+document.addEventListener('mousemove', e => {
+  if (isResizingTrack && resizingTrackId) {
+    const deltaY = e.clientY - resizeStartY;
+    let newHeight = Math.max(40, Math.min(200, resizeStartHeight + deltaY));
+    trackHeights[resizingTrackId] = newHeight;
+
+    const trackItem = document.querySelector(`.track-item[data-id="${resizingTrackId}"]`);
+    const timelineTrack = document.querySelector(`.timeline-track[data-id="${resizingTrackId}"]`);
+
+    if (trackItem) trackItem.style.height = newHeight + 'px';
+    if (timelineTrack) timelineTrack.style.height = newHeight + 'px';
   }
 });
 
@@ -1643,8 +2529,194 @@ window.resetClipFades = function() {
   clip.fadeOut = 0;
   projectState.updateTrack(selectedClipTrackId, { clips: track.clips });
   renderTracks();
-  renderClipFadeControls();
+  renderClipControls();
 };
+
+let sampleFolderPath = localStorage.getItem('ss_sampleFolder') || '';
+let samplePreviewSource = null;
+
+window.selectSampleFolder = async function() {
+  if (window.dawBridge) {
+    const folder = await window.dawBridge.selectFolder();
+    if (folder) {
+      sampleFolderPath = folder;
+      localStorage.setItem('ss_sampleFolder', folder);
+      await loadSampleList();
+    }
+  }
+};
+
+async function loadSampleList() {
+  if (!sampleFolderPath || !window.dawBridge) {
+    document.getElementById('sampleList').innerHTML = '<div style="opacity:0.5;">Klasör seçin...</div>';
+    return;
+  }
+
+  try {
+    const files = await window.dawBridge.listFolder(sampleFolderPath);
+    const audioFiles = (files || []).filter(f =>
+      f.name.match(/\.(mp3|wav|ogg|flac)$/i)
+    );
+
+    if (audioFiles.length === 0) {
+      document.getElementById('sampleList').innerHTML = '<div style="opacity:0.5;">Ses dosyası bulunamadı</div>';
+      return;
+    }
+
+    let html = '';
+    audioFiles.forEach(file => {
+      const shortName = file.name.length > 20 ? file.name.slice(0, 17) + '...' : file.name;
+      html += `
+        <div class="sample-item" data-path="${file.path}"
+             ondblclick="addSampleToSelectedTrack('${file.path.replace(/\\/g, '\\\\')}')"
+             oncontextmenu="showSampleContextMenu(event, '${file.path.replace(/\\/g, '\\\\')}')"
+             draggable="true"
+             ondragstart="onSampleDragStart(event, '${file.path.replace(/\\/g, '\\\\')}')">
+          <button class="sample-preview" onclick="previewSample('${file.path.replace(/\\/g, '\\\\')}')">▶</button>
+          <span class="sample-name" title="${file.name}">${shortName}</span>
+        </div>
+      `;
+    });
+    document.getElementById('sampleList').innerHTML = html;
+  } catch (err) {
+    document.getElementById('sampleList').innerHTML = '<div style="opacity:0.5;color:#C0392B;">Hata: ' + err.message + '</div>';
+  }
+}
+
+window.previewSample = async function(filePath) {
+  if (samplePreviewSource) {
+    try { samplePreviewSource.stop(); } catch(e) {}
+    samplePreviewSource = null;
+  }
+
+  if (!window.dawBridge) return;
+
+  const result = await window.dawBridge.readFile(filePath);
+  if (!result.success) return;
+
+  if (!audioContext) audioContext = new AudioContext();
+  if (audioContext.state === 'suspended') audioContext.resume();
+
+  const buffer = new Uint8Array(result.data).buffer;
+  const audioBuffer = await audioContext.decodeAudioData(buffer);
+
+  samplePreviewSource = audioContext.createBufferSource();
+  samplePreviewSource.buffer = audioBuffer;
+  samplePreviewSource.connect(audioContext.destination);
+  samplePreviewSource.start(0, 0, Math.min(3, audioBuffer.duration));
+};
+
+let contextSamplePath = '';
+
+function showDawStatus(message) {
+  const el = document.getElementById('dawStatusMessage');
+  el.textContent = message;
+  el.style.display = 'block';
+  setTimeout(() => { el.style.display = 'none'; }, 2000);
+}
+
+function highlightTrack(trackId) {
+  const trackEl = document.querySelector(`.track-row[data-track-id="${trackId}"]`);
+  if (trackEl) {
+    trackEl.style.border = '2px solid #D4AF37';
+    setTimeout(() => { trackEl.style.border = ''; }, 1000);
+  }
+}
+
+window.showSampleContextMenu = function(e, filePath) {
+  e.preventDefault();
+  e.stopPropagation();
+  contextSamplePath = filePath;
+
+  const menu = document.getElementById('sampleBrowserContextMenu');
+  menu.style.display = 'block';
+  menu.style.left = e.clientX + 'px';
+  menu.style.top = e.clientY + 'px';
+};
+
+window.previewContextSample = function() {
+  document.getElementById('sampleBrowserContextMenu').style.display = 'none';
+  if (contextSamplePath) previewSample(contextSamplePath);
+};
+
+window.addToSelectedTrackFromContext = async function() {
+  document.getElementById('sampleBrowserContextMenu').style.display = 'none';
+  if (contextSamplePath) await addSampleToSelectedTrack(contextSamplePath);
+};
+
+window.addToNewTrackFromContext = async function() {
+  document.getElementById('sampleBrowserContextMenu').style.display = 'none';
+  if (!contextSamplePath) return;
+
+  const colorIndex = projectState.get('tracks').length % TRACK_COLORS.length;
+  const fileName = contextSamplePath.split(/[/\\]/).pop().replace(/\.[^/.]+$/, '');
+  const track = {
+    id: 'track_' + Math.random().toString(36).substr(2, 9),
+    name: fileName,
+    type: 'sample',
+    color: TRACK_COLORS[colorIndex],
+    volume: 1,
+    pan: 0,
+    mute: false,
+    solo: false,
+    clips: []
+  };
+  projectState.addTrack(track);
+  renderTracks();
+
+  await addClipToExistingTrack(track.id, contextSamplePath);
+  highlightTrack(track.id);
+  showDawStatus('✓ ' + fileName + ' eklendi → ' + track.name);
+};
+
+window.addSampleToSelectedTrack = async function(filePath) {
+  let targetTrack = null;
+  const fileName = filePath.split(/[/\\]/).pop().replace(/\.[^/.]+$/, '');
+
+  if (selectedTrackId) {
+    const track = projectState.get('tracks').find(t => t.id === selectedTrackId);
+    if (track && (track.type === 'sample' || track.type === 'audio')) {
+      targetTrack = track;
+    }
+  }
+
+  if (!targetTrack) {
+    const colorIndex = projectState.get('tracks').length % TRACK_COLORS.length;
+    const newTrack = {
+      id: 'track_' + Math.random().toString(36).substr(2, 9),
+      name: fileName,
+      type: 'sample',
+      color: TRACK_COLORS[colorIndex],
+      volume: 1,
+      pan: 0,
+      mute: false,
+      solo: false,
+      clips: []
+    };
+    projectState.addTrack(newTrack);
+    renderTracks();
+    targetTrack = newTrack;
+  }
+
+  await addClipToExistingTrack(targetTrack.id, filePath);
+  highlightTrack(targetTrack.id);
+  showDawStatus('✓ ' + fileName + ' eklendi → ' + targetTrack.name);
+};
+
+window.onSampleDragStart = function(e, filePath) {
+  e.dataTransfer.setData('text/plain', filePath);
+  e.dataTransfer.effectAllowed = 'copy';
+};
+
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('#sampleBrowserContextMenu')) {
+    document.getElementById('sampleBrowserContextMenu').style.display = 'none';
+  }
+});
+
+if (sampleFolderPath) {
+  loadSampleList();
+}
 
 document.getElementById('projectName').addEventListener('input', function() {
   projectState.set('name', this.value);
@@ -1654,11 +2726,27 @@ document.getElementById('bpmInput').addEventListener('change', function() {
   projectState.set('bpm', parseInt(this.value) || 120);
 });
 
+document.getElementById('zoomSlider').oninput = function() {
+  zoom = parseInt(this.value);
+  document.getElementById('zoomLabel').textContent = zoom + '%';
+  pixelsPerSecond = zoom * 0.5;
+  renderTracks();
+  drawRuler();
+};
+
 projectState.subscribe((event) => {
   console.log('Project state changed:', event);
 });
 
 const timelineContent = document.getElementById('timelineContent');
+
+timelineContent.addEventListener('scroll', function() {
+  scrollLeft = this.scrollLeft;
+  drawRuler();
+});
+
+drawRuler();
+window.addEventListener('resize', drawRuler);
 const defaultBorder = timelineContent.style.border || 'none';
 
 window.addEventListener('dragover', e => {
@@ -1742,9 +2830,73 @@ document.addEventListener('keydown', e => {
   } else if (e.code === 'Delete' && selectedTrackId) {
     window.deleteSelectedTrack();
   }
+
+  const note = keyToNote[e.code];
+  if (note && selectedTrackId && !activeKeys.has(e.code)) {
+    const track = projectState.get('tracks').find(t => t.id === selectedTrackId);
+    if (track && track.type !== 'audio') {
+      activeKeys.add(e.code);
+      playNote(selectedTrackId, note);
+
+      const keyEl = document.querySelector(`.key[data-note="${note}"]`);
+      if (keyEl) keyEl.classList.add('active');
+    }
+  }
 });
 
+document.addEventListener('keyup', e => {
+  const note = keyToNote[e.code];
+  if (note && selectedTrackId && activeKeys.has(e.code)) {
+    activeKeys.delete(e.code);
+    releaseNote(selectedTrackId, note);
+
+    const keyEl = document.querySelector(`.key[data-note="${note}"]`);
+    if (keyEl) keyEl.classList.remove('active');
+  }
+});
+
+window.fitAllToWindow = function() {
+  const tracks = projectState.get('tracks');
+  if (!tracks || tracks.length === 0) return;
+
+  let maxDuration = 0;
+  tracks.forEach(track => {
+    if (track.clips) {
+      track.clips.forEach(clip => {
+        const end = clip.startTime + clip.duration;
+        if (end > maxDuration) maxDuration = end;
+      });
+    }
+  });
+
+  if (maxDuration === 0) return;
+
+  const timelineContent = document.getElementById('timelineContent');
+  const timelineWidth = timelineContent.offsetWidth - 20;
+
+  const neededPPS = timelineWidth / maxDuration;
+  const neededZoom = neededPPS / 0.5;
+
+  zoom = Math.max(5, Math.min(400, Math.round(neededZoom)));
+  pixelsPerSecond = zoom * 0.5;
+
+  document.getElementById('zoomSlider').value = zoom;
+  document.getElementById('zoomLabel').textContent = zoom + '%';
+
+  renderTracks();
+  drawRuler();
+
+  timelineContent.scrollLeft = 0;
+};
+
 renderTracks();
+
+setTimeout(() => {
+  const tracks = projectState.get('tracks');
+  if (tracks && tracks.length > 0) {
+    window.fitAllToWindow();
+  }
+}, 500);
 </script>
 
 </body>

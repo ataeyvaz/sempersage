@@ -12,6 +12,8 @@ contextBridge.exposeInMainWorld('dawBridge', {
   readFile: (path) => ipcRenderer.invoke('daw:read-file', path),
   getTempPath: () => ipcRenderer.invoke('get-temp-path'),
   getDocumentsPath: () => ipcRenderer.invoke('get-documents-path'),
+  selectFolder: () => ipcRenderer.invoke('daw:select-folder'),
+  listFolder: (path) => ipcRenderer.invoke('daw:list-folder', path),
 
   // Ana uygulama ile iletişim
   exportDone: (mp3Path) => ipcRenderer.send('daw:export-done', mp3Path),

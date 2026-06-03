@@ -7,7 +7,9 @@
       "Bash(node -e \"const m=require\\('./main.js'\\)\")",
       "Bash(echo \"EXIT: $?\")",
       "Bash(node -e \"require\\('./preload.js'\\)\")",
-      "Bash(npm start *)"
+      "Bash(npm start *)",
+      "Bash(npm list *)",
+      "Bash(node download-samples.js)"
     ]
   }
 }

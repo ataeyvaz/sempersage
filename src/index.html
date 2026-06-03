@@ -1825,7 +1825,7 @@ async function stopWasapiRecording() {
 async function finishRecording() {
   try {
     const fileName = document.getElementById('recordFileName').value || 'kayit';
-    const mp3Path = recordFolderPath + '\\' + fileName + '.mp3';
+    const mp3Path = await window.audioRecorder.getUniqueFilepath(recordFolderPath, fileName);
     const tempPath = await window.audioRecorder.getTempPath();
 
     const blob = new Blob(recordedChunks, { type: 'audio/webm' });
@@ -1839,8 +1839,8 @@ async function finishRecording() {
     const result = await window.audioRecorder.convertToMp3(tempPath, mp3Path);
 
     if (result.success) {
-      document.getElementById('wasapiStatus').textContent =
-        '✓ Kaydedildi: ' + mp3Path;
+      const savedName = mp3Path.split('\\').pop();
+      document.getElementById('wasapiStatus').textContent = '✓ Kaydedildi: ' + savedName;
       document.getElementById('wasapiStatus').style.color = '#27ae60';
       document.getElementById('openFolderWrap').style.display = 'block';
       setTimeout(() => autoLoadRecordedFile(mp3Path), 500);

@@ -67,6 +67,30 @@ function registerDAWHandlers(mainWin, ffmpegPath) {
     }
   });
 
+  ipcMain.handle('daw:select-folder', async () => {
+    const result = await dialog.showOpenDialog(dawWindow, {
+      properties: ['openDirectory'],
+      title: 'Sample Klasörü Seç'
+    });
+    if (!result.canceled) return result.filePaths[0];
+    return null;
+  });
+
+  ipcMain.handle('daw:list-folder', async (event, folderPath) => {
+    try {
+      const entries = fs.readdirSync(folderPath, { withFileTypes: true });
+      const files = entries
+        .filter(e => e.isFile())
+        .map(e => ({
+          name: e.name,
+          path: path.join(folderPath, e.name)
+        }));
+      return files;
+    } catch(err) {
+      throw new Error(err.message);
+    }
+  });
+
   ipcMain.on('daw:close', () => {
     if (dawWindow) dawWindow.close();
   });

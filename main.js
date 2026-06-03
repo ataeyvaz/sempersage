@@ -150,6 +150,31 @@ app.whenReady().then(() => {
     return app.getPath('desktop');
   });
 
+  ipcMain.handle('check-file-exists', async (event, filePath) => {
+    return fs.existsSync(filePath);
+  });
+
+  ipcMain.handle('get-unique-filepath', async (event, folderPath, fileName) => {
+    const ext = '.mp3';
+    let baseName = fileName.replace(/\.mp3$/i, '');
+    let finalPath = path.join(folderPath, baseName + ext);
+
+    if (!fs.existsSync(finalPath)) {
+      return finalPath;
+    }
+
+    // Dosya var — numara ekle
+    let counter = 1;
+    while (true) {
+      const numbered = baseName + '_' + String(counter).padStart(3, '0') + ext;
+      finalPath = path.join(folderPath, numbered);
+      if (!fs.existsSync(finalPath)) {
+        return finalPath;
+      }
+      counter++;
+    }
+  });
+
   ipcMain.handle('convert-to-mp4', async (event, webmPath, mp4Path) => {
     return new Promise((resolve) => {
       const proc = spawn(ffmpegPath, [
